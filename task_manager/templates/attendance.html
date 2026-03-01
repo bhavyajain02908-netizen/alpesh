@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2><i class="fas fa-clock"></i> Attendance Management</h2>
+
+<div class="dashboard-grid">
+    <!-- Clock In/Out Widget -->
+    <div class="glass" style="text-align: center; height: fit-content;">
+        <h3>Today's Status: {{ record.status if record else 'Not Marked' }}</h3>
+        <h1 id="clock" style="font-size: 3em; margin: 10px 0;">--:--:--</h1>
+
+        <div style="display: flex; justify-content: center; gap: 20px;">
+            {% if not record %}
+            <form action="{{ url_for('clock_in') }}" method="POST">
+                <button type="submit" style="background: #00b894; padding: 15px 30px; font-size: 1.2em;">
+                    <i class="fas fa-sign-in-alt"></i> Clock In
+                </button>
+            </form>
+            {% elif not record.clock_out %}
+            <form action="{{ url_for('clock_out') }}" method="POST">
+                <button type="submit" style="background: #d63031; padding: 15px 30px; font-size: 1.2em;">
+                    <i class="fas fa-sign-out-alt"></i> Clock Out
+                </button>
+            </form>
+            {% else %}
+            <div style="padding: 15px; background: rgba(0,0,0,0.1); border-radius: 10px;">
+                <p>Shift Completed</p>
+                <small>In: {{ record.clock_in.strftime('%H:%M') }} | Out: {{ record.clock_out.strftime('%H:%M')
+                    }}</small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Attendance History (Calendar placeholder) -->
+    <div class="glass">
+        <h3><i class="fas fa-calendar-alt"></i> My Attendance History</h3>
+        <!-- Placeholder for calendar or table -->
+        <p>Monthly view coming soon...</p>
+    </div>
+</div>
+
+<script>
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+{% endblock %}

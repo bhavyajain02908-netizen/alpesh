@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find C:/Ai/office_erp -type d -name \"__pycache__\" -exec rm -rf {} +)",
+      "Bash(pip install -r requirements.txt)",
+      "Bash(pip install flask werkzeug python-dotenv)",
+      "Bash(python -c \"from app import create_app; app = create_app\\(\\); print\\(''App created successfully!''\\)\")",
+      "Bash(python -c \"from app import create_app; app = create_app\\(\\); print\\(''SUCCESS: App created!''\\)\")",
+      "Bash(python -c \":*)",
+      "Bash(python -u -c \":*)",
+      "Bash(python -V)",
+      "Bash(where python)",
+      "Bash(python -c \"print\\(''hello''\\)\")",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(py -3 -c \"import sys; print\\(sys.version\\); print\\(sys.executable\\)\")",
+      "Bash(PYTHON=\"C:/Users/user/AppData/Local/Programs/Python/Python313/python.exe\")",
+      "Bash(\"$PYTHON\" -m pip install flask werkzeug python-dotenv)",
+      "Bash(py -3 -m pip install flask werkzeug python-dotenv)",
+      "Bash(py -3 -m ensurepip)",
+      "Bash(kill 1609)",
+      "Bash(where psql)",
+      "Bash(choco --version)",
+      "Bash(choco install postgresql17 --params '/Password:postgres /Port:5432' -y)",
+      "Bash(\"C:/Program Files/PostgreSQL/17/bin/psql.exe\" --version)",
+      "Bash(sc query postgresql-x64-17)",
+      "Bash(sc query state=all)",
+      "Bash(tasklist)",
+      "Bash(dir)",
+      "Bash(python -c \"import flask; print\\(''Flask:'', flask.__version__\\)\")",
+      "Bash(python -c \"import flask; print\\(flask.__version__\\)\")",
+      "Bash(echo \"exit: $?\")",
+      "Bash(cmd.exe /c \"python --version\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000/login)",
+      "Bash(python -c \"from app import create_app; print\\(''App created successfully''\\)\")",
+      "Bash(\"C:/Users/user/AppData/Local/Programs/Python/Python313/python.exe\" --version)",
+      "Bash(\"C:/Users/user/AppData/Local/Programs/Python/Python313/python.exe\" -m pip install flask werkzeug python-dotenv)"
+    ]
+  }
+}

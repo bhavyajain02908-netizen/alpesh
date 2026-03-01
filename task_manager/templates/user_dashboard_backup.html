@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h2><i class="fas fa-user"></i> Staff Dashboard: {{ current_user.full_name }}</h2>
+        <p>Department: {{ current_user.department }} | Role: {{ current_user.role }}</p>
+    </div>
+    <!-- Self Task Creation -->
+    <button onclick="document.getElementById('selfTaskModal').style.display='block'"
+        style="background:var(--secondary);">
+        <i class="fas fa-plus"></i> Create Self Task
+    </button>
+</div>
+</div>
+
+<!-- Self Task Modal -->
+<div id="selfTaskModal" class="modal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div class="glass" style="margin: 10% auto; width: 400px; padding: 20px; position:relative;">
+        <span onclick="document.getElementById('selfTaskModal').style.display='none'"
+            style="position:absolute; right:20px; cursor:pointer;">&times;</span>
+        <h3>Create Your Own Task</h3>
+        <form action="{{ url_for('create_task') }}" method="POST">
+            <input type="hidden" name="assigned_to" value="{{ current_user.id }}">
+            <input type="hidden" name="frequency" value="One Time">
+
+            <label>Task / Activity Name:</label>
+            <input type="text" name="title" required placeholder="e.g. Cleaned Desk / Research">
+
+            <label>Target / Note:</label>
+            <input type="text" name="target" placeholder="Optional details">
+
+            <button type="submit">Add to My Tasks</button>
+        </form>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+
+    <!-- DAILY ROUTINE (New) -->
+    <div class="glass" style="grid-column: span 2;">
+        <h3><i class="fas fa-hourglass-half"></i> Today's Routine ({{ daily_tasks|length }} Tasks)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Time / Deadline</th>
+                    <th>Task Name</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d_task in daily_tasks %}
+                {% if d_task.status != 'On Leave' %}
+                <tr>
+                    <td>{{ d_task.template.time_slot }}</td>
+                    <td>{{ d_task.template.name }}</td>
+                    <td>{{ d_task.template.target }}</td>
+                    <td><span class="status status-{{ d_task.status }}">{{ d_task.status }}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            {% if d_task.status != 'Completed' %}
+                            <form action="{{ url_for('update_daily_task', id=d_task.id) }}" method="POST"
+                                style="display: flex; gap: 5px;">
+                                <input type="text" name="remarks" placeholder="Done? (e.g. 50 calls made)" required
+                                    style="margin:0; padding: 5px; width: 150px;">
+                                <button type="submit" style="padding: 5px 10px; background: #00b894;">Done</button>
+                            </form>
+
+                            <!-- Transfer Button -->
+                            <button onclick="openTransferModal('daily', {{ d_task.id }})"
+                                style="padding: 5px 10px; background: #fdcb6e; color: black;">
+                                <i class="fas fa-exchange-alt"></i>
+                            </button>
+                            {% else %}
+                            <small>{{ d_task.remarks }}</small>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+                {% else %}
+                <tr>
+                    <td colspan="5">No routine tasks assigned for today.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Tasks Section -->
+    <div class="glass">
+        <h3><i class="fas fa-tasks"></i> Project Tasks</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.title }}</td>
+                    <td>
+                        <span
+                            style="color: {% if task.priority == 'High' %}red{% elif task.priority == 'Medium' %}orange{% else %}green{% endif %}">
+                            {{ task.priority }}
+                        </span>
+                    </td>
+                    <td><span class="status status-{{ task.status.split(' ')[0] }}">{{ task.status }}</span></td>
+                    <td>
+                        {% if task.status != 'Completed' %}
+                        <div style="display: flex; gap: 5px;">
+                            <form action="{{ url_for('update_task', task_id=task.id) }}" method="POST">
+                                <input type="hidden" name="status" value="Completed">
+                                <button type="submit"
+                                    style="padding: 5px 10px; font-size: 0.8em; background: #00b894;">Mark
+                                    Done</button>
+                            </form>
+                            <!-- Transfer Button -->
+                            <button onclick="openTransferModal('one_time', {{ task.id }})"
+                                style="padding: 5px 10px; font-size: 0.8em; background: #fdcb6e; color: black;">
+                                <i class="fas fa-exchange-alt"></i>
+                            </button>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No pending project tasks.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Leave & Attendance Section -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+
+        <!-- Apply Leave -->
+        <div class="glass">
+            <h3><i class="fas fa-plane-departure"></i> Apply for Leave</h3>
+            <form action="{{ url_for('apply_leave') }}" method="POST">
+                <select name="type" required>
+                    <option value="Casual Leave">Casual Leave</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                    <option value="Paid Leave">Paid Leave</option>
+                </select>
+                <div style="display: flex; gap: 10px;">
+                    <input type="date" name="start_date" required>
+                    <input type="date" name="end_date" required>
+                </div>
+                <textarea name="reason" placeholder="Reason for leave..." rows="2" required></textarea>
+                <button type="submit" style="width: 100%;">Submit Application</button>
+            </form>
+        </div>
+
+        <!-- Leave History -->
+        <div class="glass">
+            <h3>Leave History</h3>
+            <ul>
+                {% for leave in leaves %}
+                <li>
+                    <strong>{{ leave.leave_type }}</strong> ({{ leave.start_date }}):
+                    <span class="status status-{{ leave.status }}">{{ leave.status }}</span>
+                </li>
+                {% else %}
+                <li>No leave history.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+</div>
+</div>
+
+<!-- Transfer Modal -->
+<div id="transferModal" class="modal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div class="glass" style="margin: 10% auto; width: 400px; padding: 20px; position:relative;">
+        <span onclick="document.getElementById('transferModal').style.display='none'"
+            style="position:absolute; right:20px; cursor:pointer;">&times;</span>
+        <h3><i class="fas fa-exchange-alt"></i> Transfer Task</h3>
+        <p>Assign this task to another colleague.</p>
+
+        <form id="transferForm" method="POST">
+            <label>Select New Owner:</label>
+            <select name="new_user_id" required style="width:100%; padding: 8px; margin-bottom: 10px;">
+                {% for user in users %}
+                <option value="{{ user.id }}">{{ user.username }} ({{ user.role }})</option>
+                {% endfor %}
+            </select>
+
+            <label>Reason for Transfer:</label>
+            <textarea name="reason" placeholder="Why are you transferring this?" required
+                style="width:100%; padding: 8px;"></textarea>
+
+            <button type="submit" style="margin-top: 10px; background: #fdcb6e; color: black;">Confirm Transfer</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openTransferModal(type, id) {
+        var modal = document.getElementById('transferModal');
+        var form = document.getElementById('transferForm');
+
+        // Dynamically set action URL based on type (daily or one_time)
+        form.action = "/transfer_task/" + type + "/" + id;
+
+        modal.style.display = 'block';
+    }
+</script>
+
+{% endblock %}

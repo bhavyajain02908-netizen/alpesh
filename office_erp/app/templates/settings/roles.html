@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - Master Data{% endblock %}
+{% block header_title %}Settings - Role Management{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 600px;">
+    <div class="card">
+        <h3>Role Management (Groups)</h3>
+
+        <div style="margin-bottom: 20px;">
+            <a href="{{ url_for('settings.permissions') }}" class="btn" style="background:#059669;">
+                <i class="fas fa-shield-alt"></i> Manage Role Permissions
+            </a>
+        </div>
+
+        <form action="{{ url_for('settings.add_role') }}" method="post"
+            style="margin-bottom: 20px; background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <h4 style="margin-top: 0; color: #374151;">Add New Role</h4>
+
+            <div style="margin-bottom: 15px; margin-top: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Role Name</label>
+                <input type="text" name="name" required placeholder="e.g. Sales Executive"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Department</label>
+                <select name="department_id" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="" disabled selected>Select a Department</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept['id'] }}">{{ dept['name'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Create Role</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

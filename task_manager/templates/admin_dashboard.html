@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Left Column: Actions -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+
+        <!-- Welcome Widget -->
+        <div class="glass">
+            <h3>Master Panel</h3>
+            <p>Welcome, {{ current_user.username }}</p>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <a href="{{ url_for('hr_dashboard') }}"><button style="background: var(--primary);">Go to HR
+                        Panel</button></a>
+                <a href="{{ url_for('task_templates') }}"><button style="background: #e17055;">Task
+                        Templates</button></a>
+
+                <!-- Manual Trigger for Generation -->
+                <form action="{{ url_for('generate_daily_tasks') }}" method="POST" style="margin:0;">
+                    <button type="submit" style="background: #e17055;">
+                        <i class="fas fa-sync"></i> Refresh Daily Tasks
+                    </button>
+                </form>
+            </div>
+            <!-- Dept Links -->
+            <div style="display: flex; gap: 5px; margin-top: 5px;">
+                <small>View Depts:</small>
+                <a href="{{ url_for('dept_dashboard', dept='Sales') }}"><small>[Sales]</small></a>
+                <a href="{{ url_for('dept_dashboard', dept='Marketing') }}"><small>[Marketing]</small></a>
+                <a href="{{ url_for('dept_dashboard', dept='Accounts') }}"><small>[Accounts]</small></a>
+            </div>
+        </div>
+
+        <!-- Unified Task Creator -->
+        <div class="glass">
+            <h3><i class="fas fa-plus-circle"></i> Create / Assign Task</h3>
+            <form action="{{ url_for('create_task') }}" method="POST">
+
+                <label>Task Name / Work:</label>
+                <input type="text" name="title" placeholder="e.g. WhatsApp Marketing / Calling" required>
+
+                <label>Assign To Employee:</label>
+                <select name="assigned_to" required>
+                    {% for user in users %}
+                    {% if user.id != current_user.id %}
+                    <option value="{{ user.id }}">{{ user.username }} ({{ user.role }})</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex:1">
+                        <label>Frequency:</label>
+                        <select name="frequency">
+                            <option value="One Time">One Time (Today Only)</option>
+                            <option value="Daily">Daily Routine</option>
+                            <option value="Monthly">Monthly Routine</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex:1">
+                        <label>Target (Example: 50 Calls):</label>
+                        <input type="text" name="target" placeholder="Target Quantity">
+                    </div>
+                    <div style="flex:1">
+                        <label>End Time / Deadline:</label>
+                        <input type="text" name="time_slot" placeholder="e.g. 5:00 PM or 2024-12-31">
+                    </div>
+                </div>
+
+                <button type="submit" style="margin-top: 10px;">Create Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Monitoring -->
+    <div class="glass">
+        <h3><i class="fas fa-binoculars"></i> Live Office Status (Today)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Staff</th>
+                    <th>Task</th>
+                    <th>Status</th>
+                    <th>Progress / Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- One Time Tasks -->
+                {% for task in tasks %}
+                {% if task.status != 'Completed' %}
+                <tr style="background: rgba(255, 255, 0, 0.05);">
+                    <td>{{ task.assigned_to.username }}</td>
+                    <td>{{ task.title }} <span class="status status-Pending" style="font-size: 0.8em;">One Time</span>
+                    </td>
+                    <td><span class="status status-{{ task.status.split(' ')[0] }}">{{ task.status }}</span></td>
+                    <td>{{ task.description }}</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+
+                <!-- Daily Routine Tasks -->
+                {% if daily_tasks %}
+                {% for task in daily_tasks %}
+                <tr style="{% if task.status == 'On Leave' %}background: rgba(0,0,0,0.05); color: #aaa;{% endif %}">
+                    <td>{{ task.user.username }}</td>
+                    <td>{{ task.template.name }} <span class="status status-In" style="font-size: 0.8em;">Daily</span>
+                    </td>
+                    <td>
+                        {% if task.status == 'On Leave' %}
+                        <span style="font-weight: bold; color: orange;">🚫 On Leave</span>
+                        {% else %}
+                        <span class="status status-{{ task.status }}">{{ task.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if task.status == 'Completed' %}
+                        <i class="fas fa-check-circle" style="color: green;"></i> {{ task.remarks }}
+                        {% elif task.status == 'On Leave' %}
+                        <em>Auto-skipped</em>
+                        {% else %}
+                        {{ task.template.target }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4">No daily tasks generated yet.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

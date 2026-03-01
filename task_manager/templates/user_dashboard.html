@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | OfficeSaaS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_new.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <i class="fas fa-layer-group"></i> OfficeSaaS
+        </div>
+
+        <a href="#" class="menu-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="#" class="menu-item"><i class="fas fa-chart-line"></i> Tracking</a>
+        <a href="#" class="menu-item"><i class="fas fa-briefcase"></i> Projects</a>
+        <a href="#" class="menu-item"><i class="fas fa-history"></i> Work History</a>
+
+        <div style="margin-top: 20px; font-size: 0.9rem; color: #ccc; margin-bottom: 10px;">Tools</div>
+        <a href="#" class="menu-item"><i class="fas fa-inbox"></i> Inbox</a>
+        <a href="#" class="menu-item"><i class="fas fa-cog"></i> Settings</a>
+
+        <div class="profile-card">
+            <div class="profile-img">{{ current_user.username[0]|upper }}</div>
+            <div>
+                <div style="font-weight: bold; font-size: 0.9rem;">{{ current_user.full_name }}</div>
+                <div style="font-size: 0.8rem; color: #aaa;">{{ current_user.role }}</div>
+            </div>
+            <a href="{{ url_for('logout') }}" style="margin-left: auto; color: #ff7675;"><i
+                    class="fas fa-sign-out-alt"></i></a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h2 style="margin:0;">Dashboard</h2>
+                <span style="color: #aaa; font-size: 0.9rem;">{{ today_date }}</span>
+            </div>
+
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <input type="text" class="search-bar" placeholder="Search task...">
+                <button onclick="document.getElementById('selfTaskModal').style.display='block'"
+                    style="background:var(--purple-dark); color:white; border:none; padding:10px 20px; border-radius:10px; cursor:pointer;">
+                    <i class="fas fa-plus"></i> New Task
+                </button>
+            </div>
+        </div>
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h1>Welcome Back, {{ current_user.username }}!</h1>
+                <p>Verify your daily tasks and update your progress. You have {{ daily_tasks|length }} routine tasks
+                    today.</p>
+                <button class="btn-learn">View Schedule</button>
+            </div>
+            <div style="font-size: 5rem; color: var(--purple-light); margin-right: 50px;">
+                <i class="fas fa-rocket"></i>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card bg-purple">
+                <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                <div class="stat-info">
+                    <h2>{{ daily_tasks|length + tasks|length }}</h2>
+                    <p>Total Tasks</p>
+                </div>
+            </div>
+            <div class="stat-card bg-blue">
+                <div class="stat-icon"><i class="fas fa-spinner"></i></div>
+                <div class="stat-info">
+                    <h2>{{ tasks|selectattr('status', 'equalto', 'In Progress')|list|length }}</h2>
+                    <p>In Progress</p>
+                </div>
+            </div>
+            <div class="stat-card bg-pink">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-info">
+                    <h2>{{ daily_tasks|selectattr('status', 'equalto', 'Pending')|list|length }}</h2>
+                    <p>Pending Routine</p>
+                </div>
+            </div>
+            <div class="stat-card bg-green">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <h2>{{ daily_tasks|selectattr('status', 'equalto', 'Completed')|list|length }}</h2>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-columns">
+
+            <!-- Left Column: Tasks & Charts -->
+            <div>
+                <!-- Total Work Chart -->
+                <div class="card-white">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                        <h3>Total Work</h3>
+                        <select style="border: none; background: #f8f9fa; padding: 5px; border-radius: 5px;">
+                            <option>Monthly</option>
+                        </select>
+                    </div>
+                    <canvas id="workChart" height="100"></canvas>
+                </div>
+
+                <!-- Project Tasks List (Work Progress) -->
+                <div class="card-white">
+                    <div style="display: flex; justify-content: space-between;">
+                        <h3>Project Tasks</h3>
+                        <a href="#" style="color: var(--text-light);">See All</a>
+                    </div>
+                    <div style="display: flex; gap: 20px; overflow-x: auto; padding-bottom: 10px;">
+                        {% for task in tasks %}
+                        <div style="min-width: 200px; padding: 15px; border: 1px solid #eee; border-radius: 12px;">
+                            <div style="font-weight: bold; margin-bottom: 5px;">{{ task.title }}</div>
+                            <div style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">Priority: {{ task.priority
+                                }}</div>
+                            <div style="height: 5px; background: #eee; border-radius: 5px; margin-bottom: 10px;">
+                                <div
+                                    style="width: {% if task.status == 'Completed' %}100%{% else %}40%{% endif %}; height: 100%; background: var(--purple-dark); border-radius: 5px;">
+                                </div>
+                            </div>
+
+                            {% if task.status != 'Completed' %}
+                            <form action="{{ url_for('update_task', task_id=task.id) }}" method="POST">
+                                <input type="hidden" name="status" value="Completed">
+                                <button type="submit"
+                                    style="width: 100%; padding: 5px; border: none; background: #f0f0f0; border-radius: 5px; cursor: pointer;">Mark
+                                    Done</button>
+                            </form>
+                            {% else %}
+                            <span style="color: green; font-size: 0.8rem;">Done</span>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <p>No project tasks assigned.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Timeline & Calendar -->
+            <div>
+                <!-- MASTER POOL WIDGET -->
+                <div class="card-white" style="background: #eef2f5; border: 2px dashed #cbd5e0;">
+                    <h3 style="color: var(--purple-dark);"><i class="fas fa-layer-group"></i> Task Pool</h3>
+                    <small>Drag tasks to your list!</small>
+
+                    <div id="pool-list" style="margin-top: 15px; min-height: 100px;">
+                        {% for pt in pool_tasks %}
+                        <div class="draggable-card" draggable="true" ondragstart="drag(event)" id="pool-{{ pt.id }}"
+                            data-id="{{ pt.id }}">
+                            <div style="font-weight: 600;">{{ pt.title }}</div>
+                            <small>{{ pt.time_slot or 'Anytime' }}</small>
+                        </div>
+                        {% else %}
+                        <p style="color: #aaa; text-align: center; margin-top: 20px;">No available tasks.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card-white" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <h3>Today's Routine</h3>
+                    <div style="font-size: 0.8rem; color: #aaa; margin-bottom: 20px;">Wednesday, 13 March</div>
+
+                    <div class="timeline">
+                        {% for d_task in daily_tasks %}
+                        <div class="timeline-item">
+                            <div class="timeline-time">{{ d_task.template.time_slot }}</div>
+                            <div class="timeline-content">
+                                <div style="font-weight: bold; margin-bottom: 5px;">{{ d_task.template.name }}</div>
+                                <div style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">Target: {{
+                                    d_task.template.target }}</div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span class="status-pill {{ d_task.status|lower }}">{{ d_task.status }}</span>
+
+                                    {% if d_task.status != 'Completed' %}
+                                    <div style="display: flex; gap: 5px;">
+                                        <form action="{{ url_for('update_daily_task', id=d_task.id) }}" method="POST">
+                                            <input type="hidden" name="remarks" value="Done">
+                                            <button type="submit"
+                                                style="background: none; border: none; color: green; cursor: pointer;"><i
+                                                    class="fas fa-check-circle"></i></button>
+                                        </form>
+                                        <button onclick="openTransferModal('daily', {{ d_task.id }})"
+                                            style="background: none; border: none; color: orange; cursor: pointer;"><i
+                                                class="fas fa-exchange-alt"></i></button>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p>No routine tasks.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Modals (Hidden) -->
+    <!-- Self Task Modal -->
+    <div id="selfTaskModal" class="modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div class="card-white" style="margin: 10% auto; width: 400px; position:relative;">
+            <span onclick="document.getElementById('selfTaskModal').style.display='none'"
+                style="position:absolute; right:20px; cursor:pointer; font-size: 1.5rem;">&times;</span>
+            <h3>Create Self Task</h3>
+            <form action="{{ url_for('create_task') }}" method="POST">
+                <input type="hidden" name="assigned_to" value="{{ current_user.id }}">
+                <input type="hidden" name="frequency" value="One Time">
+
+                <input type="text" name="title" required placeholder="Task Name" class="search-bar"
+                    style="width: 100%; margin-bottom: 10px; border: 1px solid #eee;">
+                <input type="text" name="target" placeholder="Details/Target" class="search-bar"
+                    style="width: 100%; margin-bottom: 10px; border: 1px solid #eee;">
+
+                <button type="submit" class="btn-learn" style="width: 100%;">Add Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transfer Modal -->
+    <div id="transferModal" class="modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div class="card-white" style="margin: 10% auto; width: 400px; position:relative;">
+            <span onclick="document.getElementById('transferModal').style.display='none'"
+                style="position:absolute; right:20px; cursor:pointer; font-size: 1.5rem;">&times;</span>
+            <h3>Transfer Task</h3>
+            <form id="transferForm" method="POST">
+                <label>Select New Owner:</label>
+                <select name="new_user_id" required class="search-bar"
+                    style="width: 100%; border: 1px solid #eee; margin-bottom: 10px;">
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Reason:</label>
+                <textarea name="reason" required class="search-bar"
+                    style="width: 100%; border: 1px solid #eee; margin-bottom: 10px;"></textarea>
+
+                <button type="submit" class="btn-learn" style="width: 100%;">Transfer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Claim Task Modal -->
+    <div id="claimModal" class="modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div class="card-white" style="margin: 10% auto; width: 400px; position:relative;">
+            <span onclick="closeClaimModal()"
+                style="position:absolute; right:20px; cursor:pointer; font-size: 1.5rem;">&times;</span>
+            <h3>Claim Task</h3>
+            <p>Add a note or description for this task.</p>
+            <form id="claimForm" method="POST">
+                <textarea name="description" placeholder="e.g. Will finish by 4 PM" class="search-bar"
+                    style="width: 100%; border: 1px solid #eee; margin-bottom: 10px;"></textarea>
+                <button type="submit" class="btn-learn" style="width: 100%;">Confirm & Add</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.dataset.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            var taskId = ev.dataTransfer.getData("text");
+            if (taskId) {
+                openClaimModal(taskId);
+            }
+        }
+
+        function openClaimModal(taskId) {
+            var modal = document.getElementById('claimModal');
+            var form = document.getElementById('claimForm');
+            form.action = "/claim_task/" + taskId;
+            modal.style.display = 'block';
+        }
+
+        function closeClaimModal() {
+            document.getElementById('claimModal').style.display = 'none';
+        }
+
+        function openTransferModal(type, id) {
+            var modal = document.getElementById('transferModal');
+            var form = document.getElementById('transferForm');
+            form.action = "/transfer_task/" + type + "/" + id;
+            modal.style.display = 'block';
+        }
+
+        // Dummy Chart
+        var ctx = document.getElementById('workChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Tasks Completed',
+                    data: [12, 19, 3, 5, 2, 3],
+                    borderColor: '#6c5dd3',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+</body>
+
+</html>

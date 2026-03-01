@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales CRM - Leads{% endblock %}
+{% block header_title %}Sales Leads{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px; display: flex; justify-content: flex-end;">
+    <a href="{{ url_for('sales.add_lead') }}" class="btn"><i class="fas fa-plus"></i> Add New Lead</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Contact Person</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Next Follow-up</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lead in leads %}
+            <tr>
+                <td>
+                    <div style="font-weight:bold;">{{ lead['client_name'] }}</div>
+                    <div style="font-size:0.8rem; color:#6b7280;">{{ lead['email'] }}</div>
+                </td>
+                <td>
+                    <div>{{ lead['contact_person'] }}</div>
+                    <div style="font-size:0.8rem; color:#6b7280;">{{ lead['phone'] }}</div>
+                </td>
+                <td>{{ lead['source'] }}</td>
+                <td>
+                    <span style="padding:4px 8px; border-radius:4px; font-size:0.85rem;
+                        background: {{ '#dcfce7' if lead['status'] == 'Won' else '#fee2e2' if lead['status'] == 'Lost' else '#e0e7ff' }};
+                        color: {{ '#15803d' if lead['status'] == 'Won' else '#b91c1c' if lead['status'] == 'Lost' else '#3730a3' }};">
+                        {{ lead['status'] }}
+                    </span>
+                </td>
+                <td>{{ lead['assigned_to_name'] if lead['assigned_to_name'] else 'Unassigned' }}</td>
+                <td>{{ lead['next_follow_up'] if lead['next_follow_up'] else '-' }}</td>
+                <td>
+                    <a href="#" class="btn" style="padding:5px 10px; font-size:0.8rem; background:#4f46e5;">View</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align:center; padding:20px; color:#6b7280;">No leads found. Start selling!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

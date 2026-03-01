@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Email Templates{% endblock %}
+{% block header_title %}Manage Email Templates{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <a href="{{ url_for('settings.email') }}" class="btn-secondary"
+            style="padding: 10px 15px; border-radius: 5px; text-decoration: none; color: #374151; background: #f3f4f6;">
+            <i class="fas fa-arrow-left"></i> Back to Settings
+        </a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: start;">
+
+    <!-- Templates List -->
+    <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: 15px; color: #374151;"><i class="fas fa-list"></i> Saved Templates</h3>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            {% for t in templates %}
+            <div
+                style="border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; background: {% if edit_template and edit_template.id == t.id %}#eff6ff; border-color: #3b82f6;{% else %}white{% endif %};">
+                <div>
+                    <strong>{{ t.template_name }}</strong>
+                    <div style="font-size: 0.85rem; color: #6b7280; margin-top: 5px;">Updated: {{
+                        t.updated_at.split()[0] if t.updated_at else 'N/A' }}</div>
+                </div>
+                <div style="display: flex; gap: 5px;">
+                    <a href="{{ url_for('settings.email_templates', edit_id=t.id) }}" class="btn"
+                        style="background-color: #3b82f6; padding: 5px 10px; font-size: 0.8rem;"><i
+                            class="fas fa-edit"></i></a>
+                    <form method="POST" action="{{ url_for('settings.delete_email_template', id=t.id) }}"
+                        style="margin:0;" onsubmit="return confirm('Delete this template?');">
+                        <button type="submit" class="btn"
+                            style="background-color: #ef4444; padding: 5px 10px; font-size: 0.8rem;"><i
+                                class="fas fa-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div
+                style="padding: 15px; text-align: center; color: #6b7280; border: 1px dashed #d1d5db; border-radius: 6px;">
+                No templates saved yet.
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a href="{{ url_for('settings.email_templates') }}" class="btn"
+                style="width: 100%; text-align: center; background-color: #10b981;">
+                <i class="fas fa-plus"></i> Create New Template
+            </a>
+        </div>
+    </div>
+
+    <!-- Create / Edit Form -->
+    <div class="card" style="border-top: 4px solid #8b5cf6;">
+        <h3 style="margin-top: 0; margin-bottom: 15px; color: #5b21b6;">
+            <i class="fas fa-envelope-open-text"></i>
+            {% if edit_template %}Edit Template: {{ edit_template.template_name }}{% else %}Create New Template{% endif
+            %}
+        </h3>
+
+        <div
+            style="background: #fdf4ff; border: 1px solid #f0abfc; padding: 10px; border-radius: 6px; margin-bottom: 20px; font-size: 0.9rem; color: #86198f;">
+            <strong>Available Placeholders:</strong><br>
+            You can use these tags anywhere in the subject or body. The system will auto-replace them before
+            sending:<br>
+            <code
+                style="background: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;">{% raw %}{{ party_name }}{% endraw %}</code>
+            <code
+                style="background: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;">{% raw %}{{ due_amount }}{% endraw %}</code>
+            <code
+                style="background: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;">{% raw %}{{ today }}{% endraw %}</code>
+            <code
+                style="background: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;">{% raw %}{{ sender_name }}{% endraw %}</code>
+        </div>
+
+        <form method="POST" action="{{ url_for('settings.save_email_template') }}">
+            {% if edit_template %}
+            <input type="hidden" name="template_id" value="{{ edit_template.id }}">
+            {% endif %}
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Template Name (Internal Use)</label>
+                <input type="text" name="template_name"
+                    value="{{ edit_template.template_name if edit_template else '' }}" required
+                    placeholder="e.g. Payment Reminder Default" class="input-field"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Email Subject</label>
+                <input type="text" name="subject" value="{{ edit_template.subject if edit_template else '' }}" required
+                    placeholder="e.g. Outstanding Payment Reminder - {% raw %}{{ party_name }}{% endraw %}"
+                    class="input-field" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:flex; justify-content: space-between; margin-bottom:5px; font-weight:500;">
+                    <span>Email Body (HTML Supported)</span>
+                </label>
+                <textarea name="body_html" id="bodyEditor" required rows="15" class="input-field"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px; font-family: monospace;">{{ edit_template.body_html if edit_template else 'Hello {% raw %}{{ party_name }}{% endraw %},\n\nThis is a gentle reminder that your outstanding balance of Rs. {% raw %}{{ due_amount }}{% endraw %} is pending.\n\nPlease clear the dues at the earliest.\n\nRegards,\n{% raw %}{{ sender_name }}{% endraw %}' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn"
+                style="width:100%; background-color: #8b5cf6; padding: 12px; font-size: 1.05rem;">
+                <i class="fas fa-save"></i> {% if edit_template %}Update Template{% else %}Save Template{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

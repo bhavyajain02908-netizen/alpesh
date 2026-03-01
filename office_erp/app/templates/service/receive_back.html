@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Receive from Service Center{% endblock %}
+{% block header_title %}Receive Return Stock{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Items Dispatched to Service Centers</h2>
+    <p style="color:#6b7280; margin-bottom:20px;">Mark items as "Ready" when they return from repair.</p>
+
+    <!-- Search & Filter Controls -->
+    <input type="text" id="globalInput" onkeyup="filterTable()" placeholder="Search for anything..."
+        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #d1d5db; border-radius:6px;">
+
+    <table style="width:100%; border-collapse:collapse;" id="receiveBackTable">
+        <thead>
+            <tr style="background:#f9fafb; text-align:left;">
+                <th style="padding:12px;">Job ID</th>
+                <th style="padding:12px;">Product Info</th>
+                <th style="padding:12px;">Service Center</th>
+                <th style="padding:12px;">Challan</th>
+                <th style="padding:12px;">Action</th>
+            </tr>
+            <!-- Column Filters -->
+            <tr style="background:#dbeafe; color:black;">
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter ID/Customer"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Product/SN"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Center"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Challan"
+                        style="width:100%;"></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr style="border-bottom:1px solid #f3f4f6;">
+                <td style="padding:12px;"><b>#{{ item.id }}</b><br><small>{{ item.customer_name }}</small></td>
+                <td style="padding:12px;">
+                    <div>{{ item.product_name }}</div>
+                    <small>SN: {{ item.serial_no }}</small>
+                </td>
+                <td style="padding:12px;">{{ item.center_name }}</td>
+                <td style="padding:12px;">{{ item.challan_number }}</td>
+                <td style="padding:12px;">
+                    <form method="POST">
+                        <input type="hidden" name="entry_id" value="{{ item.id }}">
+                        <div style="display:flex; gap:10px;">
+                            <select name="status" style="padding:5px; border-radius:4px; border:1px solid #ccc;">
+                                <option value="Ready">Mark Ready (Repaired)</option>
+                                <option value="Not Repairable">Return Unrepaired</option>
+                            </select>
+                            <button type="submit" class="btn"
+                                style="padding:5px 10px; font-size:0.8rem; background:#10b981;">
+                                Update
+                            </button>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align:center; padding:30px; color:#9ca3af;">
+                    <i class="fas fa-check-circle" style="font-size:2rem; margin-bottom:10px;"></i><br>
+                    No pending returns. All clean!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function filterTable() {
+        var globalInput = document.getElementById("globalInput").value.toUpperCase();
+        var table = document.getElementById("receiveBackTable");
+        var tr = table.getElementsByTagName("tr");
+        var colInputs = document.getElementsByClassName("col-filter");
+
+        // Loop through all table rows, and hide those who don't match the search query
+        for (var i = 2; i < tr.length; i++) { // Start at 2 to skip headers
+            var showRow = true;
+
+            // 1. Global Filter Check
+            if (globalInput) {
+                if (tr[i].innerText.toUpperCase().indexOf(globalInput) === -1) {
+                    showRow = false;
+                }
+            }
+
+            // 2. Column Filter Check
+            if (showRow) {
+                var tds = tr[i].getElementsByTagName("td");
+                for (var j = 0; j < colInputs.length; j++) {
+                    var filter = colInputs[j].value.toUpperCase();
+                    // Match the filter to its column
+                    if (filter && tds[j]) {
+                        if (tds[j].innerText.toUpperCase().indexOf(filter) === -1) {
+                            showRow = false;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            tr[i].style.display = showRow ? "" : "none";
+        }
+    }
+</script>
+{% endblock %}

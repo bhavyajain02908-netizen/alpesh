@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics{% endblock %}
+{% block header_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h3>Employee Performance Report</h3>
+        <a href="{{ url_for('reports.export') }}" class="btn" style="background:#10b981;"><i
+                class="fas fa-file-csv"></i> Export CSV</a>
+    </div>
+
+    <!-- Filter Form (Visual only for now, logic in backend can be expanded) -->
+    <form method="get"
+        style="display:flex; gap:10px; margin-bottom:20px; background:#f9fafb; padding:10px; border-radius:5px;">
+        <select name="user_id" style="padding:8px; border:1px solid #d1d5db; border-radius:4px;">
+            <option value="">All Users</option>
+            {% for u in users %}
+            <option value="{{ u.id }}">{{ u.username }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn" style="padding:8px 15px;">Filter</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Total Tasks</th>
+                <th>Pending</th>
+                <th>Completed</th>
+                <th>Total Points 🏆</th>
+                <th>Completion Rate</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in report_data %}
+            <tr>
+                <td><b>{{ row['username'] }}</b></td>
+                <td>{{ row['total_tasks'] }}</td>
+                <td style="color:#f59e0b;">{{ row['pending'] }}</td>
+                <td style="color:#10b981;">{{ row['completed'] }}</td>
+                <td style="color:#be123c; font-weight:bold;">{{ row['total_points'] }}</td>
+                <td>
+                    {% if row['total_tasks'] > 0 %}
+                    {{ ((row['completed'] / row['total_tasks']) * 100) | round(1) }}%
+                    {% else %}
+                    0%
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align:center;">No data available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

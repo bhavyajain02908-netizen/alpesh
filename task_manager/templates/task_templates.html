@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Quick Create -->
+    <div class="glass" style="height: fit-content;">
+        <h3><i class="fas fa-plus-square"></i> Create Routine Template</h3>
+        <p>Define recurring tasks that will be auto-assigned daily.</p>
+        <form action="{{ url_for('create_template') }}" method="POST">
+            <input type="text" name="name" placeholder="Task Name (e.g. Morning Calls)" required>
+
+            <label>Assign To Role:</label>
+            <select name="role">
+                <option value="Employee">Employee</option>
+                <option value="Sales">Sales</option>
+                <option value="Accounts">Accounts</option>
+                <option value="Service">Service</option>
+                <option value="Digital Marketing">Digital Marketing</option>
+            </select>
+
+            <div style="display: flex; gap: 10px;">
+                <input type="text" name="time_slot" placeholder="Time (e.g. 10AM - 11AM)" required>
+                <input type="text" name="target" placeholder="Target (e.g. 20 Calls)">
+            </div>
+
+            <button type="submit">Save Template</button>
+        </form>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
+
+        <!-- Manual Trigger for Demo -->
+        <h4 style="margin-bottom: 5px;">Test Automation</h4>
+        <form action="{{ url_for('generate_daily_tasks') }}" method="POST">
+            <button type="submit" style="background: #e17055;">
+                <i class="fas fa-magic"></i> Generate Tasks for Today
+            </button>
+        </form>
+    </div>
+
+    <!-- Template List -->
+    <div class="glass">
+        <h3><i class="fas fa-list-alt"></i> Active Templates</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Task Name</th>
+                    <th>Role</th>
+                    <th>Time Slot</th>
+                    <th>Target</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for temp in templates %}
+                <tr>
+                    <td>{{ temp.name }}</td>
+                    <td><span class="status status-In">{{ temp.role }}</span></td>
+                    <td>{{ temp.time_slot }}</td>
+                    <td>{{ temp.target }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No templates defined.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

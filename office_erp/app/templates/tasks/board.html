@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Task Board - Priya Agency{% endblock %}
+{% block header_title %}Task Management{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>Task Kanban Board</h2>
+    <div>
+        <a href="{{ url_for('tasks.create') }}" class="btn">+ Add New Task</a>
+    </div>
+</div>
+
+<!-- Kanban Board (Simplified as Columns for now) -->
+<div class="kanban-board">
+    {% for status in ['Pending', 'Working', 'Done'] %}
+    <div class="kanban-column">
+        <h3 class="column-title {{ status|lower|replace(' ', '-') }}">{{ status }}</h3>
+        <div class="task-list">
+            {% for task in tasks if task['status'] == status %}
+            <div class="task-card border-{{ task['task_type']|lower|replace(' ', '-') }}">
+                <!-- Content Left -->
+                <div class="task-content">
+                    <h4 class="task-title">{{ task['title'] }}</h4>
+                    {% if task['description'] %}
+                    <p class="task-desc">{{ task['description'] }}</p>
+                    {% endif %}
+                    <div class="task-meta-compact">
+                        {{ task['assigned_to_name'] or 'Unassigned' }} | {{ task['task_type'] }}
+                    </div>
+                </div>
+
+                <!-- Actions Right -->
+                <div class="task-actions-right">
+                    <!-- Status Action (Play/Check) -->
+                    {% if status == 'Pending' %}
+                    <a href="{{ url_for('tasks.update_status', id=task['id'], status='Working') }}" class="btn-icon"
+                        title="Start Task">
+                        <i class="fas fa-play" style="font-size:0.7rem;"></i>
+                    </a>
+                    {% elif status == 'Working' %}
+                    <a href="{{ url_for('tasks.update_status', id=task['id'], status='Done') }}" class="btn-icon done"
+                        title="Mark Complete">
+                        <i class="fas fa-check"></i>
+                    </a>
+                    {% elif status == 'Done' %}
+                    <div class="status-light completed" title="Completed"></div>
+                    {% endif %}
+
+                    <!-- Edit/Delete -->
+                    <a href="{{ url_for('tasks.edit', id=task['id']) }}" class="btn-icon" title="Edit">
+                        <i class="fas fa-pencil-alt"></i>
+                    </a>
+
+                    <!-- Move Back (Undo) if not Pending -->
+                    {% if status != 'Pending' %}
+                    <a href="{{ url_for('tasks.update_status', id=task['id'], status='Pending') }}" class="btn-icon"
+                        title="Move to Pending">
+                        <i class="fas fa-undo"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div style="padding:15px; color:#9ca3af; text-align:center; font-size:0.9rem;">
+                <i class="fas fa-clipboard-check" style="opacity:0.5; font-size:1.5rem; margin-bottom:5px;"></i><br>
+                No tasks
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .kanban-board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .kanban-column {
+        background: #f3f4f6;
+        padding: 15px;
+        border-radius: 12px;
+        min-height: 400px;
+    }
+
+    .column-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 0;
+        padding-bottom: 12px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e5e7eb;
+        color: #374151;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .task-card {
+        background: white;
+        padding: 10px 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        border-left: 4px solid #ccc;
+        /* Default */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: transform 0.1s;
+    }
+
+    .task-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Priority Colors for Border */
+    .task-card.priority-urgent {
+        border-left-color: #ef4444;
+    }
+
+    .task-card.priority-high {
+        border-left-color: #f97316;
+    }
+
+    .task-card.priority-normal {
+        border-left-color: #3b82f6;
+    }
+
+    .task-content {
+        flex: 1;
+        min-width: 0;
+        /* For truncation */
+    }
+
+    .task-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0 0 2px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .task-desc {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .task-meta-compact {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+
+    .task-actions-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-left: 10px;
+    }
+
+    /* Completed Light Indicator */
+    .status-light {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #d1d5db;
+        /* Grey default */
+        box-shadow: 0 0 0 2px #f3f4f6;
+    }
+
+    .status-light.completed {
+        background-color: #10b981;
+        /* Green */
+        box-shadow: 0 0 5px #10b981;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+        }
+    }
+
+    /* Action Buttons */
+    .btn-icon {
+        background: #f3f4f6;
+        color: #6b7280;
+        border: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        font-size: 0.8rem;
+    }
+
+    .btn-icon:hover {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    .btn-icon.done {
+        background: #d1fae5;
+        color: #059669;
+    }
+
+    .btn-icon.done:hover {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-icon.delete:hover {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+</style>
+{% endblock %}

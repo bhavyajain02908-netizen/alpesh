@@ -1,0 +1,11 @@
+*.db
+*.pyc
+__pycache__/
+.env
+token.json
+venv/
+*.egg-info/
+dist/
+build/
+app/static/uploads/*
+!app/static/uploads/.gitkeep

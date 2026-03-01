@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Employee - Priya Agency{% endblock %}
+{% block header_title %}Edit Employee{% endblock %}
+
+{% block content %}
+<div class="card">
+    <form method="POST">
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin: 20px 0 15px 0; color: #4f46e5;">
+            Personal Details</h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Full Name</label>
+                <input type="text" name="full_name" value="{{ employee['full_name'] }}" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Father's Name</label>
+                <input type="text" name="father_name" value="{{ employee['father_name'] }}"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Mobile Number</label>
+                <input type="text" name="mobile" value="{{ employee['mobile'] }}" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Email ID</label>
+                <input type="email" name="email" value="{{ employee['email'] }}"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:500;">Current Address</label>
+            <textarea name="address_current" rows="3"
+                style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">{{ employee['address_current'] }}</textarea>
+        </div>
+
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin: 20px 0 15px 0; color: #4f46e5;">
+            Employment Details</h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Department</label>
+                <select name="department" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="HR" {% if employee['department']=='HR' %}selected{% endif %}>HR</option>
+                    <option value="Sales" {% if employee['department']=='Sales' %}selected{% endif %}>Sales (CRM)
+                    </option>
+                    <option value="Marketing" {% if employee['department']=='Marketing' %}selected{% endif %}>Marketing
+                    </option>
+                    <option value="Accounts" {% if employee['department']=='Accounts' %}selected{% endif %}>Accounts
+                    </option>
+                    <option value="Service" {% if employee['department']=='Service' %}selected{% endif %}>Service /
+                        Technical</option>
+                    <option value="Inventory" {% if employee['department']=='Inventory' %}selected{% endif %}>Inventory
+                        / Store</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Role / Designation</label>
+                <select name="role" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Staff" {% if employee['role']=='Staff' %}selected{% endif %}>Staff</option>
+                    <option value="Senior Staff" {% if employee['role']=='Senior Staff' %}selected{% endif %}>Senior
+                        Staff</option>
+                    <option value="Manager" {% if employee['role']=='Manager' %}selected{% endif %}>Manager</option>
+                    <option value="Team Leader" {% if employee['role']=='Team Leader' %}selected{% endif %}>Team Leader
+                    </option>
+                    <option value="Technician" {% if employee['role']=='Technician' %}selected{% endif %}>Technician
+                    </option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Work Type</label>
+                <select name="work_type" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Office" {% if employee['work_type']=='Office' %}selected{% endif %}>Office</option>
+                    <option value="Field" {% if employee['work_type']=='Field' %}selected{% endif %}>Field</option>
+                    <option value="Hybrid" {% if employee['work_type']=='Hybrid' %}selected{% endif %}>Hybrid</option>
+                    <option value="Remote" {% if employee['work_type']=='Remote' %}selected{% endif %}>Remote</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Status</label>
+                <select name="status" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Active" {% if employee['status']=='Active' %}selected{% endif %}>Active</option>
+                    <option value="Probation" {% if employee['status']=='Probation' %}selected{% endif %}>Probation
+                    </option>
+                    <option value="Resigned" {% if employee['status']=='Resigned' %}selected{% endif %}>Resigned
+                    </option>
+                    <option value="Terminated" {% if employee['status']=='Terminated' %}selected{% endif %}>Terminated
+                    </option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Weekly Off</label>
+                <select name="weekly_off"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Sunday" {% if employee['weekly_off']=='Sunday' %}selected{% endif %}>Sunday</option>
+                    <option value="Monday" {% if employee['weekly_off']=='Monday' %}selected{% endif %}>Monday</option>
+                    <option value="Tuesday" {% if employee['weekly_off']=='Tuesday' %}selected{% endif %}>Tuesday
+                    </option>
+                    <option value="Wednesday" {% if employee['weekly_off']=='Wednesday' %}selected{% endif %}>Wednesday
+                    </option>
+                    <option value="Thursday" {% if employee['weekly_off']=='Thursday' %}selected{% endif %}>Thursday
+                    </option>
+                    <option value="Friday" {% if employee['weekly_off']=='Friday' %}selected{% endif %}>Friday</option>
+                    <option value="Saturday" {% if employee['weekly_off']=='Saturday' %}selected{% endif %}>Saturday
+                    </option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Shift Start Time</label>
+                <input type="time" name="shift_start_time" value="{{ employee['shift_start_time'] }}" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Shift End Time</label>
+                <input type="time" name="shift_end_time" value="{{ employee['shift_end_time'] }}" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Basic Salary (₹)</label>
+                <input type="number" name="salary_basic" value="{{ employee['salary_basic'] }}"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin: 20px 0 15px 0; color: #4f46e5;">Login
+            Credentials</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            {% if user %}
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Username</label>
+                <input type="text" value="{{ user['username'] }}" disabled
+                    style="width:100%; padding:10px; border:1px solid #e5e7eb; background:#f9fafb; border-radius:5px; color:#6b7280;">
+                <small style="color:#d1d5db;">Username cannot be changed.</small>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Reset Password</label>
+                <input type="password" name="password" placeholder="Enter new password to reset"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+            {% else %}
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Create Username</label>
+                <input type="text" name="username" placeholder="e.g. john.doe"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Create Password</label>
+                <input type="password" name="password" placeholder="Min 6 chars"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 20px; display:flex; gap:10px;">
+            <button type="submit" class="btn" style="flex:1;">Update Employee</button>
+            <a href="{{ url_for('hr.index') }}" class="btn" style="background:#6b7280; text-align:center;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

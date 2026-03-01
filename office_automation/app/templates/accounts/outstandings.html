@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Due Amounts List{% endblock %}
+{% block header_title %}Outstanding Receivables (BUSY){% endblock %}
+
+{% block content %}
+{% if not enabled %}
+<div class="card" style="text-align: center; padding: 40px;">
+    <h2><i class="fas fa-exclamation-triangle" style="color: #f59e0b; font-size: 2rem;"></i></h2>
+    <h3>BUSY Integration is Disabled</h3>
+    <p style="color: #6b7280; margin-bottom: 20px;">You need to enable and configure the BUSY MS Access DB path in the
+        Settings module.</p>
+    {% if session.get('role') == 'Super Admin' %}
+    <a href="{{ url_for('settings.integrations') }}" class="btn">Go to Settings</a>
+    {% endif %}
+</div>
+{% else %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <a href="{{ url_for('accounts.busy_analytics') }}" class="btn-secondary"
+            style="padding: 10px 15px; border-radius: 5px; text-decoration: none; color: #374151; background: #f3f4f6;">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card" style="margin: 0; padding: 10px 20px; border-left: 4px solid #ef4444; display: inline-block;">
+        <span style="color: #6b7280; font-size: 0.9rem; font-weight: 500; text-transform: uppercase;">Total
+            Outstanding</span>
+        <span style="font-size: 1.5rem; font-weight: bold; margin-left: 15px; color: #1f2937;">₹ {{
+            '{:,.2f}'.format(total_due) }}</span>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top: 0; margin-bottom: 15px;"><i class="fas fa-file-invoice-dollar"></i> Due Amount List
+        (Party-wise)</h3>
+    <div class="table-container">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background-color: #f9fafb;">
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Party Name</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb; text-align: right;">Opening Bal (₹)</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb; text-align: right;">Total Sales (₹)</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb; text-align: right;">Total Receipts (₹)
+                    </th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb; text-align: right;">Net Due Amount (₹)
+                    </th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb; text-align: center;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for party in outstandings %}
+                <tr style="border-bottom: 1px solid #e5e7eb; transition: background-color 0.2s;">
+                    <td style="padding: 12px; font-weight: 500; font-size: 1.1rem;">{{ party.party_name }}</td>
+                    <td style="padding: 12px; text-align: right; color: #6b7280;" title="Positive = Dr, Negative = Cr">
+                        {{ '{:,.2f}'.format(party.opening_balance) }}
+                    </td>
+                    <td style="padding: 12px; text-align: right; color: #6b7280;">{{ '{:,.2f}'.format(party.total_sales)
+                        }}</td>
+                    <td style="padding: 12px; text-align: right; color: #6b7280;">{{
+                        '{:,.2f}'.format(party.total_receipts) }}</td>
+                    <td style="padding: 12px; text-align: right; font-weight: bold; font-size: 1.2rem; color: #dc2626;">
+                        {{ '{:,.2f}'.format(party.due_amount) }}
+                    </td>
+                    <td style="padding: 12px; text-align: center;">
+                        <button onclick="openReminderModal('{{ party.party_name|escape }}', '{{ party.due_amount }}')"
+                            class="btn" style="background-color: #f59e0b; padding: 6px 15px; font-size: 0.9rem;">
+                            <i class="fas fa-bell"></i> Remind
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px; color: #6b7280;">No outstanding dues
+                        found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Reminder Modal -->
+<div id="reminderModal" class="modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div class="modal-content"
+        style="background: white; padding: 25px; border-radius: 10px; width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h3 style="margin-top: 0; color: #1e3a8a;"><i class="fas fa-calendar-plus"></i> Add Payment Follow-up</h3>
+        <p style="margin-bottom: 15px; color: #4b5563; font-weight: 500;">Party: <span id="rPartyName"
+                style="color: #ef4444;"></span></p>
+        <form method="POST" action="{{ url_for('accounts.add_followup') }}">
+            <input type="hidden" name="party_name" id="inputPartyName">
+            <input type="hidden" name="due_amount" id="inputDueAmount">
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Committed Date</label>
+                <input type="date" name="committed_date" required class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Reminded Via</label>
+                <select name="reminded_via" required class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+                    <option value="Call">Call</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Email">Email</option>
+                    <option value="Visit">Visit</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Party Email Address (Optional)</label>
+                <input type="email" name="party_email" placeholder="client@example.com" class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+                <small style="color: #6b7280;">If entered, an auto-email can be sent on the committed date.</small>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Auto Email Template</label>
+                <select name="email_template_id" class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+                    <option value="">-- No Auto Email --</option>
+                    {% for t in templates %}
+                    <option value="{{ t.id }}">{{ t.template_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Reply / Notes</label>
+                <textarea name="reply_notes" required rows="3" class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;"
+                    placeholder="What did they commit?"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn-secondary"
+                    onclick="document.getElementById('reminderModal').style.display='none'"
+                    style="padding: 8px 15px; border-radius: 4px; background: #e5e7eb; color: #374151;">Cancel</button>
+                <button type="submit" class="btn"
+                    style="background-color: #3b82f6; padding: 8px 15px; border-radius: 4px;"><i
+                        class="fas fa-save"></i> Save Follow-up</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openReminderModal(partyName, dueAmount) {
+        document.getElementById('rPartyName').textContent = partyName;
+        document.getElementById('inputPartyName').value = partyName;
+        document.getElementById('inputDueAmount').value = dueAmount;
+        document.getElementById('reminderModal').style.display = 'flex';
+    }
+</script>
+
+{% endif %}
+{% endblock %}

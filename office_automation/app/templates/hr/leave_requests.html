@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Leave Requests{% endblock %}
+{% block header_title %}Leave Requests{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Pending Leave Requests</h2>
+    <table class="table">
+        <thead style="background:#f3f4f6;">
+            <tr>
+                <th>Employee</th>
+                <th>Leave Type</th>
+                <th>Duration</th>
+                <th>Reason</th>
+                <th>Applied On</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>
+                    <b>{{ req.full_name }}</b><br>
+                    <small style="color:#6b7280;">{{ req.department }}</small>
+                </td>
+                <td>{{ req.leave_type }}</td>
+                <td>
+                    {{ req.start_date }} to {{ req.end_date }}<br>
+                    <small>({{ req.days_count }} Days)</small>
+                </td>
+                <td>{{ req.reason }}</td>
+                <td>{{ req.created_at }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('hr.leave_action') }}" style="display:inline;">
+                        <input type="hidden" name="leave_id" value="{{ req.id }}">
+                        <button type="submit" name="action" value="Approved" class="btn"
+                            style="background:#10b981; padding:5px 10px;">
+                            <i class="fas fa-check"></i> Accept
+                        </button>
+                        <button type="submit" name="action" value="Rejected" class="btn"
+                            style="background:#ef4444; padding:5px 10px;">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align:center; padding:20px;">No pending requests! 🎉</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card" style="margin-top:20px;">
+    <h3>Approved/Rejected History</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Dates</th>
+                <th>Status</th>
+                <th>Approved By</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for hist in history %}
+            <tr>
+                <td>{{ hist.full_name }}</td>
+                <td>{{ hist.leave_type }}</td>
+                <td>{{ hist.start_date }} - {{ hist.end_date }}</td>
+                <td>
+                    <span class="badge status-{{ hist.status.lower() }}">{{ hist.status }}</span>
+                </td>
+                <td>{{ hist.approver_name }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    .status-approved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+</style>
+{% endblock %}

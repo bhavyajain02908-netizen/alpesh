@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Dispatch to Service Center{% endblock %}
+{% block header_title %}Dispatch Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Dispatch Items to Service Center</h2>
+
+    <form method="POST">
+        <div style="background:#f9fafb; padding:15px; border-radius:8px; margin-bottom:20px; border:1px solid #e5e7eb;">
+            <h4 style="margin-top:0;">1. Dispatch Details</h4>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:20px;">
+                <div>
+                    <label>Select Service Center <span style="color:red">*</span></label>
+                    <select name="service_center_id" id="serviceCenterSelect" required
+                        onchange="toggleNewServiceCenter(this.value)"
+                        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
+                        <option value="">-- Select Center --</option>
+                        {% for sc in service_centers %}
+                        <option value="{{ sc.id }}">{{ sc.name }}</option>
+                        {% else %}
+                        <option value="1">Main Service Center (Default)</option>
+                        {% endfor %}
+                        <option value="NEW" style="font-weight: bold; color: #4f46e5;">+ Add New Service Center</option>
+                    </select>
+                    <input type="text" name="new_service_center_name" id="newServiceCenterInput"
+                        placeholder="Enter New Center Name"
+                        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px; display:none; margin-top:10px;">
+                </div>
+                <div>
+                    <label>Courier Name</label>
+                    <input type="text" name="courier_name" placeholder="Hand Carry / Courier Name"
+                        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
+                </div>
+                <div>
+                    <label>Tracking ID / Ref No</label>
+                    <input type="text" name="tracking_id" placeholder="Optional"
+                        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
+                </div>
+                <div>
+                    <label>Dispatch Date <span style="color:red">*</span></label>
+                    <input type="date" name="dispatch_date" id="dispatchDate" required
+                        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
+                </div>
+            </div>
+        </div>
+
+        <h4>2. Select Items to Dispatch</h4>
+
+        <!-- Search & Filter Controls -->
+        <input type="text" id="globalInput" onkeyup="filterTable()" placeholder="Search for anything..."
+            style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #d1d5db; border-radius:6px;">
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:20px;" id="dispatchTable">
+            <thead style="background:#ef4444; color:white;">
+                <tr>
+                    <th style="padding:10px;"><input type="checkbox" onclick="toggleAll(this)"></th>
+                    <th style="padding:10px;">ID</th>
+                    <th style="padding:10px;">Product</th>
+                    <th style="padding:10px;">Serial</th>
+                    <th style="padding:10px;">Problem</th>
+                    <th style="padding:10px;">Customer</th>
+                </tr>
+                <!-- Column Filters -->
+                <tr style="background:#fecaca; color:black;">
+                    <th></th>
+                    <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter ID"
+                            style="width:100%;"></th>
+                    <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Product"
+                            style="width:100%;"></th>
+                    <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Serial"
+                            style="width:100%;"></th>
+                    <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Problem"
+                            style="width:100%;"></th>
+                    <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Customer"
+                            style="width:100%;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in pending_items %}
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:10px;"><input type="checkbox" name="entry_ids" value="{{ item.id }}"></td>
+                    <td style="padding:10px;">#{{ item.id }}</td>
+                    <td style="padding:10px;">{{ item.product_name }}</td>
+                    <td style="padding:10px;">{{ item.serial_no }}</td>
+                    <td style="padding:10px;">{{ item.problem_description }}</td>
+                    <td style="padding:10px;">{{ item.customer_name }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:20px;">No pending items found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="text-align:right;">
+            <a href="{{ url_for('service.dashboard') }}" class="btn"
+                style="background:#9ca3af; margin-right:10px;">Cancel</a>
+            <button type="submit" class="btn" style="padding:10px 25px;"><i class="fas fa-paper-plane"></i> Generate
+                Challan & Dispatch</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Default the dispatch date to today
+    document.getElementById('dispatchDate').valueAsDate = new Date();
+
+    function toggleNewServiceCenter(val) {
+        var input = document.getElementById('newServiceCenterInput');
+        if (val === 'NEW') {
+            input.style.display = 'block';
+            input.setAttribute('required', 'required');
+        } else {
+            console.log("hiding");
+            input.style.display = 'none';
+            input.removeAttribute('required');
+        }
+    }
+
+    function toggleAll(source) {
+        checkboxes = document.getElementsByName('entry_ids');
+        for (var i = 0, n = checkboxes.length; i < n; i++) {
+            checkboxes[i].checked = source.checked;
+        }
+    }
+
+    function filterTable() {
+        var globalInput = document.getElementById("globalInput").value.toUpperCase();
+        var table = document.getElementById("dispatchTable");
+        var tr = table.getElementsByTagName("tr");
+        var colInputs = document.getElementsByClassName("col-filter");
+
+        // Loop through all table rows, and hide those who don't match the search query
+        for (var i = 2; i < tr.length; i++) { // Start at 2 to skip headers
+            var showRow = true;
+
+            // 1. Global Filter Check
+            if (globalInput) {
+                if (tr[i].innerText.toUpperCase().indexOf(globalInput) === -1) {
+                    showRow = false;
+                }
+            }
+
+            // 2. Column Filter Check
+            if (showRow) {
+                var tds = tr[i].getElementsByTagName("td");
+                for (var j = 0; j < colInputs.length; j++) {
+                    var filter = colInputs[j].value.toUpperCase();
+                    // Map filter Index to TD index (Filter 0 -> TD 1 (ID), Filter 1 -> TD 2 (Product)...)
+                    var tdIndex = j + 1;
+                    if (filter && tds[tdIndex]) {
+                        if (tds[tdIndex].innerText.toUpperCase().indexOf(filter) === -1) {
+                            showRow = false;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            tr[i].style.display = showRow ? "" : "none";
+        }
+    }
+</script>
+{% endblock %}

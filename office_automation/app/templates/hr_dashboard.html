@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}HR Admin Panel - Priya Agency{% endblock %}
+{% block header_title %}HR Portal{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+    <a href="{{ url_for('hr.apply_leave') }}" class="btn" style="background:#f59e0b;"><i
+            class="fas fa-calendar-plus"></i> Apply Leave</a>
+    <a href="{{ url_for('hr.leave_requests') }}" class="btn" style="background:#10b981;"><i
+            class="fas fa-check-double"></i> Leave Requests</a>
+    <a href="{{ url_for('hr.add_employee_form') }}" class="btn"><i class="fas fa-plus"></i> New Employee</a>
+</div>
+
+<!-- Stats -->
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px;">
+    <div class="card">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">{{ total_employees }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Total Employees</div>
+    </div>
+    <div class="card">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">{{ active_employees }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Active / On-Roll</div>
+    </div>
+    <div class="card">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">{{ probation_employees }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">On Probation</div>
+    </div>
+    <div class="card">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">0%</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Attendance Today</div>
+    </div>
+</div>
+
+<!-- Employee List -->
+<div class="card">
+    <h3>Recent Employees</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Mobile</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td>#{{ emp['id'] }}</td>
+                <td>
+                    <div style="font-weight:bold;">{{ emp['full_name'] }}</div>
+                    <div style="font-size:0.8rem; color:#6b7280;">Joined: {{ emp['joining_date'] }}</div>
+                </td>
+                <td>{{ emp['role'] }}</td>
+                <td><span
+                        style="padding:4px 8px; background:#e0e7ff; color:#3730a3; border-radius:4px; font-size:0.85rem;">{{
+                        emp['department'] }}</span></td>
+                <td>{{ emp['mobile'] }}</td>
+                <td>{{ emp['status'] }}</td>
+                <td>
+                    <a href="{{ url_for('hr.edit_employee', id=emp['id']) }}" class="btn"
+                        style="padding:5px 10px; font-size:0.8rem; background:#4f46e5; text-decoration:none;"><i
+                            class="fas fa-pencil-alt"></i></a>
+                    <button class="btn" style="padding:5px 10px; font-size:0.8rem;">View</button>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align:center;">No employees found. Add one!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

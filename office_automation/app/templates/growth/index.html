@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}My Growth - Priya Agency{% endblock %}
+{% block header_title %}My Growth & Training{% endblock %}
+
+{% block content %}
+
+<!-- Points Summary -->
+<div class="card"
+    style="text-align: center; background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 25px;">
+    <h2 style="margin: 0; font-size: 1.2rem; font-weight: 500; opacity: 0.9;">Total Growth Points Earned</h2>
+    <div style="font-size: 3.5rem; font-weight: 800; margin: 10px 0;">
+        <i class="fas fa-star"
+            style="color: #fbbf24; font-size: 2.5rem; vertical-align: middle; margin-right: 10px;"></i>
+        {{ total_points }}
+    </div>
+    <p style="margin: 0; opacity: 0.8; font-size: 0.9rem;">Keep learning to increase your score and advance your career!
+    </p>
+</div>
+
+<!-- Modules Grid -->
+<h3 style="margin-bottom: 15px; color: #1f2937;"><i class="fas fa-book-open"></i> Available Modules For You</h3>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+    {% for m in modules %}
+    <div class="card"
+        style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid {% if m['progress_status'] %}#10b981{% else %}#3b82f6{% endif %}; position: relative; overflow: hidden;">
+
+        {% if m['progress_status'] == 'Passed' or m['progress_status'] == 'Completed' %}
+        <div
+            style="position: absolute; top: 15px; right: -30px; background: #10b981; color: white; padding: 5px 30px; transform: rotate(45deg); font-size: 0.7rem; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            COMPLETED
+        </div>
+        {% endif %}
+
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <span
+                    style="font-size: 0.75rem; padding: 4px 8px; border-radius: 12px; font-weight: 600; 
+                    background: {% if m['content_type'] == 'Video' %}#fee2e2; color: #ef4444;{% elif m['content_type'] == 'Article' %}#e0e7ff; color: #4338ca;{% else %}#fef3c7; color: #d97706;{% endif %}">
+                    {% if m['content_type'] == 'Video' %}<i class="fas fa-play-circle"></i> Video
+                    {% elif m['content_type'] == 'Article' %}<i class="fas fa-file-alt"></i> Reading
+                    {% else %}<i class="fas fa-question-circle"></i> Exam{% endif %}
+                </span>
+                <span style="color: #059669; font-weight: bold; font-size: 0.9rem;">+{{ m['points_reward'] }} Pts</span>
+            </div>
+
+            <h4 style="margin: 0 0 10px 0; font-size: 1.1rem; color: #1f2937;">{{ m['title'] }}</h4>
+            <p style="color: #6b7280; font-size: 0.9rem; line-height: 1.4; margin-bottom: 20px;">
+                {{ m['description'] }}
+            </p>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{{ url_for('growth.view_module', id=m['id']) }}" class="btn"
+                style="width: 100%; display: block; {% if m['progress_status'] %}background: #f3f4f6; color: #374151; border: 1px solid #d1d5db;{% else %}background: #4f46e5;{% endif %}">
+                {% if m['progress_status'] %}
+                Review Again
+                {% else %}
+                Start Learning <i class="fas fa-arrow-right"></i>
+                {% endif %}
+            </a>
+
+            {% if m['progress_status'] == 'Failed' %}
+            <div
+                style="color: #ef4444; font-size: 0.8rem; font-weight: bold; margin-top: 10px; background: #fee2e2; padding: 5px; border-radius: 4px;">
+                <i class="fas fa-times-circle"></i> Previous Attempt Failed
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div
+        style="grid-column: 1 / -1; text-align: center; padding: 40px; background: #f9fafb; border-radius: 8px; border: 1px dashed #cbd5e1;">
+        <i class="fas fa-box-open fa-3x" style="color: #9ca3af; margin-bottom: 15px;"></i>
+        <h4 style="margin: 0 0 5px 0; color: #4b5563;">No Modules Available</h4>
+        <p style="color: #6b7280; margin: 0;">Check back later when HR assigns new training materials to your profile.
+        </p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

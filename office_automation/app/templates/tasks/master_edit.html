@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Task Template - Priya Agency{% endblock %}
+{% block header_title %}Edit Task Template{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="card">
+        <h3>Edit Task Template: {{ template['title'] }}</h3>
+        <form method="post" action="{{ url_for('tasks.edit_master', id=template['id']) }}">
+
+            <div class="form-group">
+                <label>Task Title *</label>
+                <input type="text" name="title" value="{{ template['title'] }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3"
+                    class="form-control">{{ template['description'] or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Task Type *</label>
+                <select name="task_type" required class="form-control">
+                    <option value="Daily" {% if template['task_type']=='Daily' %}selected{% endif %}>Daily
+                        (Auto-assigned each day)</option>
+                    <option value="Routine Checklist" {% if template['task_type']=='Routine Checklist' %}selected{%
+                        endif %}>Routine Checklist (Mandatory rules)</option>
+                    <option value="One Time" {% if template['task_type']=='One Time' %}selected{% endif %}>One Time
+                        (Manual assign)</option>
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Department Target (Multi-Select)</label>
+                    <div
+                        style="max-height: 120px; overflow-y: auto; border: 1px solid #d1d5db; padding: 10px; border-radius: 4px; background: #fff;">
+                        {% set target_depts = (template['target_departments'] or '').split(',') %}
+                        {% for dept in departments %}
+                        <label
+                            style="display: flex; align-items: center; gap: 8px; font-weight: normal; margin-bottom: 5px; cursor: pointer;">
+                            <input type="checkbox" name="target_departments" value="{{ dept['id'] }}" {% if
+                                dept['id']|string in target_depts %}checked{% endif %}>
+                            {{ dept['name'] }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Role Target (Multi-Select)</label>
+                    <div
+                        style="max-height: 120px; overflow-y: auto; border: 1px solid #d1d5db; padding: 10px; border-radius: 4px; background: #fff;">
+                        {% set target_roles = (template['target_roles'] or '').split(',') %}
+                        {% for role in roles %}
+                        <label
+                            style="display: flex; align-items: center; gap: 8px; font-weight: normal; margin-bottom: 5px; cursor: pointer;">
+                            <input type="checkbox" name="target_roles" value="{{ role['id'] }}" {% if role['id']|string
+                                in target_roles %}checked{% endif %}>
+                            {{ role['name'] }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Specific User Target (Optional Multi-Select)</label>
+                <div
+                    style="max-height: 120px; overflow-y: auto; border: 1px solid #d1d5db; padding: 10px; border-radius: 4px; background: #fff;">
+                    {% set target_users = (template['target_users'] or '').split(',') %}
+                    {% for u in users %}
+                    <label
+                        style="display: flex; align-items: center; gap: 8px; font-weight: normal; margin-bottom: 5px; cursor: pointer;">
+                        <input type="checkbox" name="target_users" value="{{ u['id'] }}" {% if u['id']|string in
+                            target_users %}checked{% endif %}>
+                        {{ u['username'] }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Score Points (0 means task won't count for score)</label>
+                    <input type="number" name="score_point" value="{{ template['score_point'] or 0 }}" min="0" required
+                        class="form-control">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" name="auto_assign" value="1" {% if template['auto_assign'] %}checked{% endif
+                        %}>
+                    Auto Assign on Clock-In
+                </label>
+                <label style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                    <input type="checkbox" name="is_mandatory" value="1" {% if template['is_mandatory'] %}checked{%
+                        endif %}>
+                    Is Mandatory Checklist?
+                </label>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn" style="flex: 1; background: #10b981;"><i class="fas fa-save"></i> Save
+                    Changes</button>
+                <a href="{{ url_for('tasks.master') }}" class="btn"
+                    style="flex: 1; background: #6b7280; text-align: center; text-decoration: none;">Cancel</a>
+            </div>
+        </form>
+
+        <form action="{{ url_for('tasks.delete_master', id=template['id']) }}" method="post"
+            onsubmit="return confirm('Are you sure you want to delete this template?');" style="margin-top: 10px;">
+            <button type="submit" class="btn"
+                style="width: 100%; padding: 10px; background: #ef4444; color: white; border: none; cursor: pointer;">
+                <i class="fas fa-trash"></i> Delete Template
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: #374151;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}HR Dashboard{% endblock %}
+{% block header_title %}HR Department Dashboard{% endblock %}
+
+{% block content %}
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="card" style="border-top: 4px solid #4f46e5;">
+        <h4 style="margin:0; color:#6b7280;">Total Employees</h4>
+        <div style="font-size: 2rem; font-weight: bold; margin-top: 10px;">{{ total }}</div>
+    </div>
+    <div class="card" style="border-top: 4px solid #10b981;">
+        <h4 style="margin:0; color:#6b7280;">Active</h4>
+        <div style="font-size: 2rem; font-weight: bold; margin-top: 10px;">{{ active }}</div>
+    </div>
+    <div class="card" style="border-top: 4px solid #f59e0b;">
+        <h4 style="margin:0; color:#6b7280;">On Leave (Today)</h4>
+        <div style="font-size: 2rem; font-weight: bold; margin-top: 10px;">0</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Recents Joinings</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in recent %}
+            <tr>
+                <td>{{ emp.full_name }}</td>
+                <td>{{ emp.role }}</td>
+                <td>{{ emp.department }}</td>
+                <td><span
+                        style="padding: 2px 8px; border-radius: 4px; background: #dcfce7; color: #166534; font-size: 0.85rem;">{{
+                        emp.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div style="margin-top:15px;">
+        <a href="{{ url_for('hr.index') }}" class="btn">View All Employees</a>
+        <a href="{{ url_for('hr.add_employee') }}" class="btn" style="margin-left:10px; background:#4f46e5;">+ Add New
+            Employee</a>
+    </div>
+</div>
+{% endblock %}

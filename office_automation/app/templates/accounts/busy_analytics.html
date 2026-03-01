@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Accounts Dashboard & Analytics{% endblock %}
+{% block header_title %}Accounts Data (From BUSY){% endblock %}
+
+{% block content %}
+{% if not enabled %}
+<div class="card" style="text-align: center; padding: 40px;">
+    <h2><i class="fas fa-exclamation-triangle" style="color: #f59e0b; font-size: 2rem;"></i></h2>
+    <h3>BUSY Integration is Disabled</h3>
+    <p style="color: #6b7280; margin-bottom: 20px;">You need to enable and configure the BUSY MS Access DB path in the
+        Settings module.</p>
+    {% if session.get('role') == 'Super Admin' %}
+    <a href="{{ url_for('settings.integrations') }}" class="btn">Go to Settings</a>
+    {% endif %}
+</div>
+{% else %}
+
+<!-- Date Filter Form -->
+<div class="card" style="margin-bottom: 20px;">
+    <form method="GET" action="{{ url_for('accounts.busy_analytics') }}"
+        style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+        <div>
+            <label style="display:block; margin-bottom:5px; font-weight:500;">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" required class="input-field"
+                style="padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+        </div>
+        <div>
+            <label style="display:block; margin-bottom:5px; font-weight:500;">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" required class="input-field"
+                style="padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+        </div>
+        <div>
+            <button type="submit" class="btn" style="background-color: #3b82f6;"><i class="fas fa-filter"></i> Apply
+                Filter</button>
+            <a href="{{ url_for('accounts.busy_analytics') }}" class="btn-secondary"
+                style="margin-left:5px; padding: 8px 15px; background:#f3f4f6; border-radius:4px; text-decoration:none; color:#374151;">Reset
+                to This Month</a>
+            <a href="{{ url_for('accounts.outstandings') }}" class="btn"
+                style="margin-left: 15px; background-color: #ef4444;"><i class="fas fa-file-invoice-dollar"></i> View
+                Due Amounts (Outstanding)</a>
+        </div>
+    </form>
+</div>
+
+<!-- Key Metrics -->
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+    <div class="card" style="border-left: 4px solid #f59e0b;">
+        <div style="color: #6b7280; font-size: 0.9rem; font-weight: 500; text-transform: uppercase;">Total Sales</div>
+        <div style="font-size: 1.8rem; font-weight: bold; margin-top: 5px; color: #1f2937;">₹ {{
+            '{:,.2f}'.format(metrics.total_sales) }}</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #10b981;">
+        <div style="color: #6b7280; font-size: 0.9rem; font-weight: 500; text-transform: uppercase;">Total Receipts
+        </div>
+        <div style="font-size: 1.8rem; font-weight: bold; margin-top: 5px; color: #1f2937;">₹ {{
+            '{:,.2f}'.format(metrics.total_receipts) }}</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #3b82f6;">
+        <div style="color: #6b7280; font-size: 0.9rem; font-weight: 500; text-transform: uppercase;">Total Purchases
+        </div>
+        <div style="font-size: 1.8rem; font-weight: bold; margin-top: 5px; color: #1f2937;">₹ {{
+            '{:,.2f}'.format(metrics.total_purchases) }}</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #ef4444;">
+        <div style="color: #6b7280; font-size: 0.9rem; font-weight: 500; text-transform: uppercase;">Total Payments
+        </div>
+        <div style="font-size: 1.8rem; font-weight: bold; margin-top: 5px; color: #1f2937;">₹ {{
+            '{:,.2f}'.format(metrics.total_payments) }}</div>
+    </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="card">
+    <h3 style="margin-top: 0; margin-bottom: 15px;"><i class="fas fa-list"></i> Recent Transactions (Selected Period)
+    </h3>
+    <div class="table-container" style="max-height: 500px; overflow-y: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background-color: #f9fafb; position: sticky; top: 0;">
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Date</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Voucher No.</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Type</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb; text-align: right;">Amount (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in metrics.transactions %}
+                <tr style="border-bottom: 1px solid #e5e7eb; transition: background-color 0.2s;">
+                    <td style="padding: 12px;">{{ tx.date }}</td>
+                    <td style="padding: 12px; font-weight: 500;">{{ tx.vchno }}</td>
+                    <td style="padding: 12px;">
+                        {% if tx.vchtype == 'Sale' %}
+                        <span
+                            style="background: #fef3c7; color: #d97706; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">{{
+                            tx.vchtype }}</span>
+                        {% elif tx.vchtype == 'Receipt' %}
+                        <span
+                            style="background: #d1fae5; color: #059669; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">{{
+                            tx.vchtype }}</span>
+                        {% elif tx.vchtype == 'Purchase' %}
+                        <span
+                            style="background: #dbeafe; color: #2563eb; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">{{
+                            tx.vchtype }}</span>
+                        {% elif tx.vchtype == 'Payment' %}
+                        <span
+                            style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">{{
+                            tx.vchtype }}</span>
+                        {% else %}
+                        <span
+                            style="background: #f3f4f6; color: #4b5563; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">{{
+                            tx.vchtype }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; text-align: right; font-family: monospace; font-size: 1.1rem;">
+                        {{ '{:,.2f}'.format(tx.amount) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 20px; color: #6b7280;">No transactions found in
+                        this period.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

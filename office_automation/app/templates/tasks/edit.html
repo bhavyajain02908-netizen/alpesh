@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Task - Priya Agency{% endblock %}
+{% block header_title %}Edit Task{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <form method="post">
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:bold;">Task Title</label>
+            <input type="text" name="title" value="{{ task['title'] }}" required
+                style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:bold;">Description</label>
+            <textarea name="description" rows="4"
+                style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">{{ task['description'] }}</textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">Department</label>
+                <select name="department" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Sales" {% if task['department']=='Sales' %}selected{% endif %}>Sales</option>
+                    <option value="Marketing" {% if task['department']=='Marketing' %}selected{% endif %}>Marketing
+                    </option>
+                    <option value="Accounts" {% if task['department']=='Accounts' %}selected{% endif %}>Accounts
+                    </option>
+                    <option value="HR" {% if task['department']=='HR' %}selected{% endif %}>HR</option>
+                    <option value="Service" {% if task['department']=='Service' %}selected{% endif %}>Service</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">Priority</label>
+                <select name="priority" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Normal" {% if task['priority']=='Normal' %}selected{% endif %}>Normal</option>
+                    <option value="High" {% if task['priority']=='High' %}selected{% endif %}>High</option>
+                    <option value="Urgent" {% if task['priority']=='Urgent' %}selected{% endif %}>Urgent</option>
+                    <option value="Low" {% if task['priority']=='Low' %}selected{% endif %}>Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">Assign To</label>
+                <select name="assigned_to"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="">-- Unassigned --</option>
+                    {% for user in users %}
+                    <option value="{{ user['id'] }}" {% if user['id']==task['assigned_to'] %}selected{% endif %}>{{
+                        user['username'] }} ({{ user['role'] }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">Deadline</label>
+                <input type="datetime-local" name="deadline" value="{{ task['deadline'] }}"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" class="btn" style="flex: 1;">Update Task</button>
+            <a href="{{ url_for('tasks.index') }}" class="btn" style="background:#6b7280; text-align:center;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

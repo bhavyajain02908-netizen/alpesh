@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Service Entries - Priya Agency{% endblock %}
+{% block header_title %}All Service Entries{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2>All Service Jobs</h2>
+        <div class="no-print">
+            <a href="{{ url_for('service.export') }}" class="btn" style="background:#10b981; margin-right:10px;">
+                <i class="fas fa-file-excel"></i> Export CSV
+            </a>
+            <button onclick="window.print()" class="btn" style="background:#6366f1; margin-right:10px;">
+                <i class="fas fa-print"></i> Print / PDF
+            </button>
+            <a href="{{ url_for('service.entry') }}" class="btn">+ New Entry</a>
+        </div>
+    </div>
+
+    <style>
+        @media print {
+
+            .sidebar,
+            .header,
+            .no-print,
+            .btn {
+                display: none !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            .card {
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            body {
+                background: white !important;
+            }
+        }
+    </style>
+
+    <!-- Search & Filter Controls -->
+    <input type="text" id="globalInput" onkeyup="filterTable()" placeholder="Search for anything..."
+        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #d1d5db; border-radius:6px;"
+        class="no-print">
+
+    <table style="width:100%; border-collapse:collapse;" id="listTable">
+        <thead>
+            <tr style="background:#f9fafb; text-align:left;">
+                <th style="padding:12px;">Job ID</th>
+                <th style="padding:12px;">Date</th>
+                <th style="padding:12px;">Customer</th>
+                <th style="padding:12px;">Product</th>
+                <th style="padding:12px;">Problem</th>
+                <th style="padding:12px;">Status</th>
+                <th style="padding:12px;">Actions</th>
+            </tr>
+            <!-- Column Filters -->
+            <tr style="background:#e0e7ff; color:black;" class="no-print">
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter ID"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Date"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Customer"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Product"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Problem"
+                        style="width:100%;"></th>
+                <th><input type="text" class="col-filter" onkeyup="filterTable()" placeholder="Filter Status"
+                        style="width:100%;"></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr style="border-bottom:1px solid #f3f4f6;">
+                <td style="padding:12px; font-weight:bold;">#{{ entry.id }}</td>
+                <td style="padding:12px; font-size:0.9rem;">{{ entry.created_at }}</td>
+                <td style="padding:12px;">
+                    <div>{{ entry.customer_name }}</div>
+                    <small style="color:#6b7280;">{{ entry.mobile }}</small>
+                </td>
+                <td style="padding:12px;">
+                    <div>{{ entry.product_name }}</div>
+                    <small style="color:#6b7280;">{{ entry.serial_no }}</small>
+                </td>
+                <td style="padding:12px; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    {{ entry.problem_description }}
+                </td>
+                <td style="padding:12px;">
+                    <span
+                        style="padding:4px 10px; border-radius:15px; font-size:0.85rem;
+                        background: {{ '#dbeafe' if entry.status == 'Received' else '#fef3c7' if entry.status == 'Pending Dispatch' else '#e0e7ff' if entry.status == 'Dispatched' else '#d1fae5' }};
+                        color: {{ '#1e40af' if entry.status == 'Received' else '#92400e' if entry.status == 'Pending Dispatch' else '#3730a3' if entry.status == 'Dispatched' else '#065f46' }};">
+                        {{ entry.status }}
+                    </span>
+                </td>
+                <td style="padding:12px;">
+                    <button onclick="openViewModal({{ entry.id }})" class="btn"
+                        style="background:#f3f4f6; color:#374151; padding:5px 10px; font-size:0.8rem;">
+                        View
+                    </button>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align:center; padding:20px; color:#9ca3af;">No service entries found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function filterTable() {
+        var globalInput = document.getElementById("globalInput").value.toUpperCase();
+        var table = document.getElementById("listTable");
+        var tr = table.getElementsByTagName("tr");
+        var colInputs = document.getElementsByClassName("col-filter");
+
+        // Loop through all table rows, and hide those who don't match the search query
+        for (var i = 2; i < tr.length; i++) { // Start at 2 to skip headers
+            var showRow = true;
+
+            // 1. Global Filter Check
+            if (globalInput) {
+                if (tr[i].innerText.toUpperCase().indexOf(globalInput) === -1) {
+                    showRow = false;
+                }
+            }
+
+            // 2. Column Filter Check
+            if (showRow) {
+                var tds = tr[i].getElementsByTagName("td");
+                for (var j = 0; j < colInputs.length; j++) {
+                    var filter = colInputs[j].value.toUpperCase();
+                    if (filter && tds[j]) {
+                        if (tds[j].innerText.toUpperCase().indexOf(filter) === -1) {
+                            showRow = false;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            tr[i].style.display = showRow ? "" : "none";
+        }
+    }
+
+    function openViewModal(id) {
+        // Show loading state
+        document.getElementById("modalContent").innerHTML = "<p>Loading details...</p>";
+        document.getElementById("viewModal").style.display = "block";
+
+        fetch(`/service/get_entry_details/${id}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById("modalContent").innerHTML = `<p style="color:red;">Error: ${data.error}</p>`;
+                    return;
+                }
+
+                let html = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                        <div><strong>Job ID:</strong> #${data.id}</div>
+                        <div><strong>Date:</strong> ${data.created_at}</div>
+                        <div>
+                            <span style="padding:4px 10px; border-radius:15px; font-size:0.85rem; background:#e0e7ff; color:#3730a3;">
+                                ${data.status}
+                            </span>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-bottom:5px; color:#1e3a8a;"><i class="fas fa-user"></i> Customer Info</h4>
+                    <div style="background:#f9fafb; padding:10px; border-radius:5px; margin-bottom:15px; font-size:0.9rem;">
+                        <strong>Name:</strong> ${data.customer_name}<br>
+                        <strong>Mobile:</strong> ${data.mobile}<br>
+                        <strong>Ref No.:</strong> ${data.customer_ref_no || 'N/A'}<br>
+                    </div>
+
+                    <h4 style="margin-bottom:5px; color:#1e3a8a;"><i class="fas fa-laptop"></i> Product Details</h4>
+                    <div style="background:#f9fafb; padding:10px; border-radius:5px; margin-bottom:15px; font-size:0.9rem;">
+                        <strong>Brand/Product:</strong> ${data.brand || ''} ${data.product_name}<br>
+                        <strong>Model:</strong> ${data.model_no}<br>
+                        <strong>Serial/MAC:</strong> ${data.serial_no}<br>
+                        <strong>Warranty:</strong> ${data.warranty_status}<br>
+                        <strong>Accessories:</strong> ${data.accessories || 'None'}<br>
+                        <strong>Problem:</strong> ${data.problem_description}
+                    </div>
+                `;
+
+                if (data.status === 'Dispatched' || data.status === 'Ready' || data.status === 'Return Unrepaired') {
+                    html += `
+                        <h4 style="margin-bottom:5px; color:#1e3a8a;"><i class="fas fa-truck"></i> Dispatch Details</h4>
+                        <div style="background:#f9fafb; padding:10px; border-radius:5px; font-size:0.9rem;">
+                            <strong>Center:</strong> ${data.service_center_name || 'N/A'}<br>
+                            <strong>Challan No:</strong> 
+                                ${data.challan_number ? `<a href="/service/challan/${data.challan_id}/print" target="_blank">${data.challan_number}</a>` : 'N/A'}<br>
+                            <strong>Date:</strong> ${data.dispatch_date || 'N/A'}<br>
+                            <strong>Courier:</strong> ${data.courier_name || 'Hand Carry'} (Tracking: ${data.tracking_id || 'N/A'})
+                        </div>
+                    `;
+                }
+
+                document.getElementById("modalContent").innerHTML = html;
+            })
+            .catch(err => {
+                document.getElementById("modalContent").innerHTML = `<p style="color:red;">Failed to fetch data.</p>`;
+            });
+    }
+
+    function closeViewModal() {
+        document.getElementById("viewModal").style.display = "none";
+    }
+</script>
+
+<!-- View Modal Template -->
+<div id="viewModal" class="modal"
+    style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);">
+    <div class="modal-content"
+        style="background-color:#fff; margin:5% auto; padding:20px; border-radius:8px; width:500px; max-width:90%; position:relative;">
+        <span onclick="closeViewModal()"
+            style="position:absolute; right:15px; top:10px; font-size:24px; cursor:pointer; color:#6b7280;">&times;</span>
+        <h3 style="margin-top:0; color:#1e3a8a; border-bottom:2px solid #e5e7eb; padding-bottom:10px;">Service Job
+            Details</h3>
+
+        <div id="modalContent">
+            <!-- Data will be populated here by JS -->
+        </div>
+
+        <div style="text-align:right; margin-top:20px; border-top:1px solid #e5e7eb; padding-top:15px;">
+            <button onclick="closeViewModal()" class="btn-secondary"
+                style="padding:8px 15px; border-radius:4px; background:#f3f4f6; border:1px solid #d1d5db; cursor:pointer;">Close</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

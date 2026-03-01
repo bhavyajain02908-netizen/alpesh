@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Growth - {{ module['title'] }}{% endblock %}
+{% block header_title %}{{ module['title'] }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('growth.index') }}" class="btn" style="background: #6b7280;"><i class="fas fa-arrow-left"></i>
+        Back to Growth Modules</a>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+
+    <div style="text-align: center; margin-bottom: 30px;">
+        <span
+            style="font-size: 0.8rem; padding: 4px 10px; border-radius: 12px; font-weight: 600; 
+            background: {% if module['content_type'] == 'Video' %}#fee2e2; color: #ef4444;{% elif module['content_type'] == 'Article' %}#e0e7ff; color: #4338ca;{% else %}#fef3c7; color: #d97706;{% endif %}">
+            <i class="fas fa-tag"></i> {{ module['content_type'] }} Module
+        </span>
+        <h2 style="margin: 15px 0 5px 0; color: #1f2937;">{{ module['title'] }}</h2>
+        <p style="color: #6b7280; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">{{ module['description'] }}</p>
+        <div style="margin-top: 15px; font-weight: bold; color: #059669;">
+            <i class="fas fa-star" style="color: #fbbf24;"></i> Reward: {{ module['points_reward'] }} Points
+        </div>
+    </div>
+
+    <!-- Video Player -->
+    {% if module['content_type'] == 'Video' %}
+    {% if module['content_url'] %}
+    <div
+        style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; border-radius: 8px; margin-bottom: 30px; background: #000;">
+        <!-- Assuming YouTube format for now. A real app might need better parsing -->
+        {% if 'youtube.com' in module['content_url'] or 'youtu.be' in module['content_url'] %}
+        {% set video_id = module['content_url'].split('v=')[-1].split('youtu.be/')[-1].split('&')[0] %}
+        <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+            src="https://www.youtube.com/embed/{{ video_id }}" allowfullscreen></iframe>
+        {% else %}
+        <div style="text-align:center; padding: 50px; color: white;">
+            <a href="{{ module['content_url'] }}" target="_blank"
+                style="color: #60a5fa; text-decoration: underline;">Open Video in New Tab</a>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <p style="color: #ef4444; text-align: center;">Video URL is missing.</p>
+    {% endif %}
+
+    <form action="{{ url_for('growth.complete_module', id=module['id']) }}" method="post" style="text-align: center;">
+        <button type="submit" class="btn" style="background: #10b981; font-size: 1.1rem; padding: 12px 30px;">
+            <i class="fas fa-check-circle"></i> Mark as Watched
+        </button>
+    </form>
+    {% endif %}
+
+    <!-- Article Reader -->
+    {% if module['content_type'] == 'Article' %}
+    <div
+        style="background: #f8fafc; padding: 25px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 30px; font-size: 1.05rem; line-height: 1.6; color: #334155;">
+        {% if module['content_text'] %}
+        {{ module['content_text'] | safe }}
+        {% else %}
+        <p style="color: #94a3b8; font-style: italic;">No text provided. Please refer to the link below.</p>
+        {% endif %}
+
+        {% if module['content_url'] %}
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px dashed #cbd5e1;">
+            <strong>External Link:</strong> <a href="{{ module['content_url'] }}" target="_blank"
+                style="color: #3b82f6;">{{ module['content_url'] }} <i class="fas fa-external-link-alt"></i></a>
+        </div>
+        {% endif %}
+    </div>
+
+    <form action="{{ url_for('growth.complete_module', id=module['id']) }}" method="post" style="text-align: center;">
+        <button type="submit" class="btn" style="background: #10b981; font-size: 1.1rem; padding: 12px 30px;">
+            <i class="fas fa-check-circle"></i> I have read this
+        </button>
+    </form>
+    {% endif %}
+
+    <!-- Exam Quiz -->
+    {% if module['content_type'] == 'Exam' %}
+    <div
+        style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px; margin-bottom: 30px; border-radius: 4px;">
+        <strong>Instructions:</strong> You must score at least <strong>70%</strong> to pass this exam and earn your
+        Growth Points. Good luck!
+    </div>
+
+    <form action="{{ url_for('growth.submit_exam', id=module['id']) }}" method="post">
+        {% for q in questions %}
+        <div
+            style="margin-bottom: 30px; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; background: white;">
+            <p style="font-weight: 600; font-size: 1.1rem; margin-top: 0; margin-bottom: 15px;">{{ loop.index }}. {{
+                q['question_text'] }}</p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <label
+                    style="display: flex; align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 4px; cursor: pointer; transition: background 0.2s;">
+                    <input type="radio" name="q_{{ q['id'] }}" value="A" required style="margin-right: 15px;">
+                    {{ q['option_a'] }}
+                </label>
+                <label
+                    style="display: flex; align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 4px; cursor: pointer; transition: background 0.2s;">
+                    <input type="radio" name="q_{{ q['id'] }}" value="B" required style="margin-right: 15px;">
+                    {{ q['option_b'] }}
+                </label>
+
+                {% if q['option_c'] %}
+                <label
+                    style="display: flex; align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 4px; cursor: pointer; transition: background 0.2s;">
+                    <input type="radio" name="q_{{ q['id'] }}" value="C" required style="margin-right: 15px;">
+                    {{ q['option_c'] }}
+                </label>
+                {% endif %}
+
+                {% if q['option_d'] %}
+                <label
+                    style="display: flex; align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 4px; cursor: pointer; transition: background 0.2s;">
+                    <input type="radio" name="q_{{ q['id'] }}" value="D" required style="margin-right: 15px;">
+                    {{ q['option_d'] }}
+                </label>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <p style="color: #ef4444; text-align: center;">No questions have been added to this exam yet.</p>
+        {% endfor %}
+
+        {% if questions %}
+        <button type="submit" class="btn" style="width: 100%; background: #4f46e5; font-size: 1.1rem; padding: 15px;">
+            <i class="fas fa-paper-plane"></i> Submit Exam Answers
+        </button>
+        {% endif %}
+    </form>
+    {% endif %}
+
+</div>
+
+<style>
+    /* Add hover effect to quiz labels */
+    input[type="radio"]:checked+label,
+    label:has(input[type="radio"]:checked) {
+        background-color: #e0e7ff;
+        border-color: #6366f1;
+        font-weight: 500;
+        color: #4338ca;
+    }
+
+    label:hover {
+        background-color: #f8fafc;
+    }
+</style>
+{% endblock %}

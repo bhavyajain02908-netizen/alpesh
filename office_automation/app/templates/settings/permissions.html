@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Role Permissions - Priya Agency{% endblock %}
+{% block header_title %}Role Permissions Matrix{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h3 style="margin:0;">Manage Access Rights</h3>
+        <a href="{{ url_for('settings.roles') }}" class="btn" style="background:#6b7280;">&larr; Back to Settings</a>
+    </div>
+
+    <form action="{{ url_for('settings.update_permissions') }}" method="POST">
+        <div style="overflow-x: auto;">
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#f9fafb; text-align:left;">
+                        <th style="padding:12px; border-bottom:2px solid #e5e7eb;">Role</th>
+                        <th style="padding:12px; border-bottom:2px solid #e5e7eb; text-align:center;">HR Module</th>
+                        <th style="padding:12px; border-bottom:2px solid #e5e7eb; text-align:center;">Sales CRM</th>
+                        <th style="padding:12px; border-bottom:2px solid #e5e7eb; text-align:center;">Reports</th>
+                        <th style="padding:12px; border-bottom:2px solid #e5e7eb; text-align:center;">Accounts</th>
+                        <th style="padding:12px; border-bottom:2px solid #e5e7eb; text-align:center;">Service</th>
+                        <th style="padding:12px; border-bottom:2px solid #e5e7eb; text-align:center;">Settings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in roles %}
+                    {% set perms = role.permissions_json %}
+                    <tr style="border-bottom:1px solid #f3f4f6;">
+                        <td style="padding:12px; font-weight:500;">
+                            {{ role.name }}
+                            <br><span style="font-size:0.8rem; color:#6b7280;">{{ role.dept_name if role.dept_name else
+                                'Global' }}</span>
+                        </td>
+
+                        <!-- HR -->
+                        <td style="text-align:center;">
+                            <input type="checkbox" name="perms_{{ role.id }}_hr" value="1" {% if perms.get('hr_view')
+                                %}checked{% endif %}>
+                        </td>
+
+                        <!-- Sales -->
+                        <td style="text-align:center;">
+                            <input type="checkbox" name="perms_{{ role.id }}_sales" value="1" {% if
+                                perms.get('sales_view') %}checked{% endif %}>
+                        </td>
+
+                        <!-- Reports -->
+                        <td style="text-align:center;">
+                            <input type="checkbox" name="perms_{{ role.id }}_reports" value="1" {% if
+                                perms.get('reports_view') %}checked{% endif %}>
+                        </td>
+
+                        <!-- Accounts -->
+                        <td style="text-align:center;">
+                            <input type="checkbox" name="perms_{{ role.id }}_accounts" value="1" {% if
+                                perms.get('accounts_view') %}checked{% endif %}>
+                        </td>
+
+                        <!-- Service -->
+                        <td style="text-align:center;">
+                            <input type="checkbox" name="perms_{{ role.id }}_service" value="1" {% if
+                                perms.get('service_view') %}checked{% endif %}>
+                        </td>
+
+                        <!-- Settings -->
+                        <td style="text-align:center;">
+                            <input type="checkbox" name="perms_{{ role.id }}_settings" value="1" {% if
+                                perms.get('settings_view') %}checked{% endif %}>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:20px; text-align:right;">
+            <button type="submit" class="btn" style="padding: 10px 30px; font-size:1rem;">Save Permissions</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

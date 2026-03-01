@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Recruitment Management</h2>
+
+<div class="dashboard-grid">
+    <!-- Add Candidate Form -->
+    <div class="glass" style="height: fit-content;">
+        <h3><i class="fas fa-plus-circle"></i> Add New Candidate</h3>
+        <form action="{{ url_for('add_candidate') }}" method="POST">
+            <input type="text" name="name" placeholder="Candidate Name" required>
+            <input type="text" name="role" placeholder="Applied for Role (e.g. Sales Executive)" required>
+            <!-- File upload for resume would go here -->
+            <button type="submit">Add Candidate</button>
+        </form>
+    </div>
+
+    <!-- Candidate List -->
+    <div class="glass">
+        <h3>Candidate Pipeline</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for candidate in candidates %}
+                <tr>
+                    <td>{{ candidate.name }}</td>
+                    <td>{{ candidate.applied_role }}</td>
+                    <td>
+                        <span class="status status-{{ candidate.status }}">{{ candidate.status }}</span>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('update_candidate', id=candidate.id) }}" method="POST"
+                            style="display:flex; gap:5px;">
+                            <select name="status" style="width: auto; padding: 5px; margin:0;">
+                                <option value="Applied" {% if candidate.status=='Applied' %}selected{% endif %}>Applied
+                                </option>
+                                <option value="Shortlisted" {% if candidate.status=='Shortlisted' %}selected{% endif %}>
+                                    Shortlisted</option>
+                                <option value="Interviewed" {% if candidate.status=='Interviewed' %}selected{% endif %}>
+                                    Interviewed</option>
+                                <option value="Selected" {% if candidate.status=='Selected' %}selected{% endif %}>
+                                    Selected</option>
+                                <option value="Rejected" {% if candidate.status=='Rejected' %}selected{% endif %}>
+                                    Rejected</option>
+                            </select>
+                            <button type="submit" style="padding: 5px 10px;">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No candidates found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

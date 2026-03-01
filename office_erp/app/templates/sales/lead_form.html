@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Lead - Sales CRM{% endblock %}
+{% block header_title %}Add New Lead{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="post">
+        
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 20px; color: #4f46e5;">Client Details</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Client / Business Name</label>
+                <input type="text" name="client_name" required style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Contact Person</label>
+                <input type="text" name="contact_person" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Phone Number</label>
+                <input type="text" name="phone" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Email</label>
+                <input type="email" name="email" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin: 20px 0 15px 0; color: #4f46e5;">Lead Status</h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Source</label>
+                <select name="source" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Website">Website</option>
+                    <option value="Cold Call">Cold Call</option>
+                    <option value="Referral">Referral</option>
+                    <option value="Social Media">Social Media</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Status</label>
+                <select name="status" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="New">New</option>
+                    <option value="Contacted">Contacted</option>
+                    <option value="Quotation">Quotation Sent</option>
+                    <option value="Negotiation">Negotiation</option>
+                    <option value="Won">Won</option>
+                    <option value="Lost">Lost</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Assign To (Sales Person)</label>
+                <select name="assigned_to" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="">-- Unassigned --</option>
+                    {% for user in users %}
+                    <option value="{{ user['id'] }}">{{ user['username'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Next Follow Up</label>
+                <input type="datetime-local" name="next_follow_up" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:500;">Notes</label>
+            <textarea name="notes" rows="3" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;"></textarea>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" class="btn" style="width:100%;">Add Lead & Create Follow-up Task</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

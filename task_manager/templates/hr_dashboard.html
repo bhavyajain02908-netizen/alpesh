@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Sidebar / Quick Actions -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- Stats Widgets -->
+        <div class="glass" style="display: flex; justify-content: space-around; text-align: center;">
+            <div>
+                <h3 style="margin:0; font-size: 2em;">{{ users|length }}</h3>
+                <small>Total Staff</small>
+            </div>
+            <div>
+                <h3 style="margin:0; font-size: 2em;">{{ candidates|length }}</h3>
+                <small>Candidates</small>
+            </div>
+        </div>
+
+        <!-- Add Staff Form -->
+        <div class="glass">
+            <h3><i class="fas fa-user-plus"></i> Onboard New Staff</h3>
+            <form action="{{ url_for('add_staff') }}" method="POST">
+                <input type="text" name="username" placeholder="Username (Login ID)" required>
+                <input type="password" name="password" placeholder="Default Password" required>
+                <input type="text" name="full_name" placeholder="Full Employee Name" required>
+
+                <label>Role:</label>
+                <select name="role">
+                    <option value="Employee">Employee</option>
+                    <option value="Dept Head">Dept Head</option>
+                    <option value="HR Admin">HR Admin</option>
+                    {% if current_user.role == 'Super Admin' %}
+                    <option value="Super Admin">Super Admin</option>
+                    {% endif %}
+                </select>
+
+                <label>Department:</label>
+                <select name="department">
+                    <option value="Sales">Sales</option>
+                    <option value="Accounts">Accounts</option>
+                    <option value="Service">Service</option>
+                    <option value="Field">Field</option>
+                    <option value="HR">HR</option>
+                </select>
+
+                <button type="submit" style="width: 100%; margin-top: 10px;">Create Staff ID</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HR Head Actions (Task Assignment) -->
+    <div class="glass" style="grid-column: span 2;">
+        <h3><i class="fas fa-plus-circle"></i> Assign Task to Staff</h3>
+        <form action="{{ url_for('create_task') }}" method="POST"
+            style="display: flex; gap: 10px; align-items: flex-end;">
+
+            <div style="flex: 2;">
+                <label>Task / Work:</label>
+                <input type="text" name="title" placeholder="e.g. Prepare Offer Letter" required style="margin:0;">
+            </div>
+
+            <div style="flex: 1;">
+                <label>Assign To:</label>
+                <select name="assigned_to" required style="margin:0;">
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.username }} ({{ user.department }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="flex: 1;">
+                <label>Frequency:</label>
+                <select name="frequency" style="margin:0;">
+                    <option value="One Time">One Time</option>
+                    <option value="Daily">Daily Routine</option>
+                </select>
+            </div>
+
+            <div style="flex: 1;">
+                <label>Deadline/Slot:</label>
+                <input type="text" name="time_slot" placeholder="e.g. 5 PM" style="margin:0;">
+            </div>
+
+            <button type="submit" style="background: var(--primary);">Assign</button>
+        </form>
+    </div>
+
+    <!-- Main Content -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+
+        <!-- Leave Approvals -->
+        <div class="glass">
+            <h3><i class="fas fa-calendar-check"></i> Pending Leave Requests</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Type</th>
+                        <th>Dates</th>
+                        <th>Reason</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        <td>{{ leave.user.username }}</td>
+                        <td>{{ leave.leave_type }}</td>
+                        <td>{{ leave.start_date }} to {{ leave.end_date }}</td>
+                        <td>{{ leave.reason }}</td>
+                        <td>
+                            <form action="{{ url_for('approve_leave', id=leave.id) }}" method="POST"
+                                style="display:inline;">
+                                <input type="hidden" name="action" value="Approved">
+                                <button type="submit" style="background:#00b894; padding:5px 10px;"><i
+                                        class="fas fa-check"></i></button>
+                            </form>
+                            <form action="{{ url_for('approve_leave', id=leave.id) }}" method="POST"
+                                style="display:inline;">
+                                <input type="hidden" name="action" value="Rejected">
+                                <button type="submit" style="background:#d63031; padding:5px 10px;"><i
+                                        class="fas fa-times"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">No pending leave requests.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recruitment Snapshot -->
+        <div class="glass">
+            <h3><i class="fas fa-briefcase"></i> Recent Candidates</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates[:5] %}
+                    <tr>
+                        <td>{{ candidate.name }}</td>
+                        <td>{{ candidate.applied_role }}</td>
+                        <td><span class="status status-{{ candidate.status }}">{{ candidate.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href="{{ url_for('recruitment') }}" style="display:block; margin-top:10px; text-align:right;">View All
+                Recruitment &rarr;</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

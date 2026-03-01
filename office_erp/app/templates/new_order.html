@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}New Purchase Order{% endblock %}
+{% block header_title %}Purchase Orders{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2><i class="fas fa-shopping-cart"></i> New Purchase Order</h2>
+        <input type="date" id="entryDate" class="form-control" style="width:150px;">
+    </div>
+    <hr>
+
+    <!-- 1. Supplier Details -->
+    <div style="background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:20px;">
+        <h4 style="margin-top:0; color:#475569;">Order Details</h4>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div>
+                <label>Supplier / Party Name <span style="color:red">*</span></label>
+                <input type="text" id="partyName" class="form-control" placeholder="Supplier Name">
+            </div>
+            <div>
+                <label>Order Status</label>
+                <select id="orderStatus" class="form-control">
+                    <option value="Pending">Pending</option>
+                    <option value="Order given">Order given</option>
+                    <option value="Waiting For confirmation">Waiting For confirmation</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Items List -->
+    <h4 style="color:#475569;">Item Details</h4>
+    <table class="table" style="width:100%; border-collapse:collapse;" id="itemsTable">
+        <thead style="background:#e0e7ff;">
+            <tr>
+                <th style="padding:10px;">S. No</th>
+                <th style="padding:10px;">Item Name*</th>
+                <th style="padding:10px;">Company / Brand</th>
+                <th style="padding:10px;">Model Number</th>
+                <th style="padding:10px;">Qty*</th>
+                <th style="padding:10px; width:50px;">Action</th>
+            </tr>
+        </thead>
+        <tbody id="itemsBody">
+            <!-- Dynamic Rows -->
+        </tbody>
+    </table>
+
+    <button type="button" onclick="addItemRow()" class="btn" style="background:#4f46e5; margin-top:10px;">
+        <i class="fas fa-plus"></i> Add More Item
+    </button>
+
+    <div style="margin-top:30px; text-align:right; border-top:1px solid #eee; padding-top:20px;">
+        <a href="{{ url_for('orders.index') }}" class="btn" style="background:#9ca3af;">Cancel</a>
+        <button onclick="submitForm()" class="btn" style="background:#10b981; padding:10px 30px;">
+            <i class="fas fa-save"></i> Save Purchase Order
+        </button>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        margin-top: 5px;
+        box-sizing: border-box;
+    }
+
+    .table th {
+        text-align: left;
+    }
+</style>
+
+<script>
+    // Set Date to Today
+    document.getElementById('entryDate').valueAsDate = new Date();
+
+    let rowCount = 0;
+
+    function addItemRow() {
+        rowCount++;
+        const tbody = document.getElementById('itemsBody');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td style="text-align:center; font-weight:bold; padding:8px;">${rowCount}</td>
+            <td style="padding:4px;"><input type="text" class="form-control item-name" placeholder="Item Name"></td>
+            <td style="padding:4px;"><input type="text" class="form-control item-company" placeholder="Company"></td>
+            <td style="padding:4px;"><input type="text" class="form-control item-model" placeholder="Model"></td>
+            <td style="padding:4px;"><input type="number" class="form-control item-qty" placeholder="Qty"></td>
+            <td style="text-align:center; padding:4px;">
+                <button onclick="this.closest('tr').remove()" style="color:red; background:none; border:none; cursor:pointer;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    // Add one row by default
+    addItemRow();
+
+    function submitForm() {
+        const payload = {
+            order_date: document.getElementById('entryDate').value,
+            party_from: document.getElementById('partyName').value,
+            order_status: document.getElementById('orderStatus').value,
+            items: []
+        };
+
+        if (!payload.party_from) {
+            alert("Supplier / Party Name is required!");
+            return;
+        }
+
+        const rows = document.querySelectorAll('#itemsBody tr');
+        let isValid = true;
+
+        rows.forEach(row => {
+            const itemName = row.querySelector('.item-name').value;
+            const qty = row.querySelector('.item-qty').value;
+
+            if (itemName && qty) {
+                payload.items.push({
+                    item: itemName,
+                    company: row.querySelector('.item-company').value,
+                    model_number: row.querySelector('.item-model').value,
+                    qty: qty
+                });
+            } else if (itemName || qty) {
+                // Partial row
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
+            alert("Please fill Item Name and Qty for all entered rows.");
+            return;
+        }
+        if (payload.items.length === 0) {
+            alert("Please add at least one item.");
+            return;
+        }
+
+        fetch('/orders/new', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    alert("Error saving: " + (data.error || 'Unknown'));
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Network error occurred.");
+            });
+    }
+</script>
+{% endblock %}

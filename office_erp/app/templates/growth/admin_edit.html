@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Growth - Edit Module{% endblock %}
+{% block header_title %}Edit Exam: {{ module['title'] }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('growth.admin_dashboard') }}" class="btn" style="background: #6b7280;"><i
+            class="fas fa-arrow-left"></i> Back to Modules</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+
+    <!-- Add Question Form -->
+    <div class="card">
+        <h3><i class="fas fa-plus"></i> Add Question</h3>
+        <form action="{{ url_for('growth.admin_add_question', id=module['id']) }}" method="post">
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Question Text</label>
+                <textarea name="question_text" rows="3" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;"></textarea>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Option A</label>
+                <input type="text" name="option_a" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Option B</label>
+                <input type="text" name="option_b" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Option C (Optional)</label>
+                <input type="text" name="option_c"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Option D (Optional)</label>
+                <input type="text" name="option_d"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500; color: #059669;">Correct Option</label>
+                <select name="correct_option" required
+                    style="width:100%; padding:10px; border:1px solid #10b981; border-radius:5px; font-weight:bold;">
+                    <option value="A">Option A</option>
+                    <option value="B">Option B</option>
+                    <option value="C">Option C</option>
+                    <option value="D">Option D</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" style="width:100%; background: #4f46e5;">Save Question</button>
+        </form>
+    </div>
+
+    <!-- Questions List -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0;">Exam Questions</h3>
+            <span
+                style="background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 20px; font-size: 0.9em; font-weight: bold;">
+                Total: {{ questions|length }}
+            </span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            {% for q in questions %}
+            <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; background: #f8fafc;">
+                <div style="font-weight: 600; margin-bottom: 10px; font-size: 1.05rem;">Q{{ loop.index }}. {{
+                    q['question_text'] }}</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem;">
+                    <div
+                        style="padding: 8px; border-radius: 4px; border: 1px solid {% if q['correct_option'] == 'A' %}#10b981{% else %}#cbd5e1{% endif %}; background: {% if q['correct_option'] == 'A' %}#d1fae5{% else %}white{% endif %};">
+                        <strong>A:</strong> {{ q['option_a'] }} {% if q['correct_option'] == 'A' %} <i
+                            class="fas fa-check-circle" style="color:#059669; float:right;"></i> {% endif %}
+                    </div>
+
+                    <div
+                        style="padding: 8px; border-radius: 4px; border: 1px solid {% if q['correct_option'] == 'B' %}#10b981{% else %}#cbd5e1{% endif %}; background: {% if q['correct_option'] == 'B' %}#d1fae5{% else %}white{% endif %};">
+                        <strong>B:</strong> {{ q['option_b'] }} {% if q['correct_option'] == 'B' %} <i
+                            class="fas fa-check-circle" style="color:#059669; float:right;"></i> {% endif %}
+                    </div>
+
+                    {% if q['option_c'] %}
+                    <div
+                        style="padding: 8px; border-radius: 4px; border: 1px solid {% if q['correct_option'] == 'C' %}#10b981{% else %}#cbd5e1{% endif %}; background: {% if q['correct_option'] == 'C' %}#d1fae5{% else %}white{% endif %};">
+                        <strong>C:</strong> {{ q['option_c'] }} {% if q['correct_option'] == 'C' %} <i
+                            class="fas fa-check-circle" style="color:#059669; float:right;"></i> {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if q['option_d'] %}
+                    <div
+                        style="padding: 8px; border-radius: 4px; border: 1px solid {% if q['correct_option'] == 'D' %}#10b981{% else %}#cbd5e1{% endif %}; background: {% if q['correct_option'] == 'D' %}#d1fae5{% else %}white{% endif %};">
+                        <strong>D:</strong> {{ q['option_d'] }} {% if q['correct_option'] == 'D' %} <i
+                            class="fas fa-check-circle" style="color:#059669; float:right;"></i> {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div
+                style="text-align: center; padding: 40px 20px; color: #64748b; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                <i class="fas fa-list-ol fa-3x" style="color: #cbd5e1; margin-bottom: 10px;"></i>
+                <p>No questions added yet. Use the form on the left to build this exam.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

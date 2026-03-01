@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{% block title %}Priya Agency ERP{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg: #f3f4f6;
+            --sidebar-width: 250px;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            display: flex;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #1e1b4b;
+            color: white;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            display: block;
+            color: #a5b4fc;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item i {
+            width: 25px;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 5px;
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+        }
+
+        /* Sidebar Dropdown Classes */
+        .dropdown-btn {
+            padding: 15px 25px;
+            text-decoration: none;
+            color: #a5b4fc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .dropdown-btn:hover,
+        .dropdown-btn.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .dropdown-container {
+            display: none;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding-bottom: 5px;
+        }
+
+        .dropdown-container .nav-item {
+            padding-left: 45px;
+            font-size: 0.9em;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .dropdown-btn i.fa-chevron-down {
+            font-size: 0.8em;
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-btn.active i.fa-chevron-down {
+            transform: rotate(180deg);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Priya Agency ERP</h2>
+        <a href="{{ url_for('dashboard.home') }}" class="nav-item"><i class="fas fa-home"></i> Dashboard</a>
+        <!-- Tasks Section -->
+        {% if session['role'] in ['Super Admin', 'Admin'] %}
+        <button class="dropdown-btn">
+            <span><i class="fas fa-tasks"></i> Tasks</span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="dropdown-container">
+            <a href="{{ url_for('tasks.index') }}" class="nav-item"><i class="fas fa-list"></i> My Tasks</a>
+            <a href="{{ url_for('tasks.master') }}" class="nav-item"><i class="fas fa-cog"></i> Task Master</a>
+            <a href="{{ url_for('tasks.reports') }}" class="nav-item"><i class="fas fa-chart-bar"></i> Task Reports</a>
+        </div>
+        {% else %}
+        <a href="{{ url_for('tasks.index') }}" class="nav-item"><i class="fas fa-tasks"></i> Tasks</a>
+        {% endif %}
+
+        <a href="{{ url_for('growth.index') }}" class="nav-item"><i class="fas fa-graduation-cap"></i> My Growth</a>
+
+        {% if session['role'] in ['Super Admin', 'Admin', 'Sales', 'Marketing'] or session.get('permissions',
+        {}).get('sales_view') %}
+        <a href="{{ url_for('sales.leads_list') }}" class="nav-item"><i class="fas fa-bullhorn"></i> Sales CRM</a>
+        {% endif %}
+
+        <!-- HR Section -->
+        {% if session['role'] in ['Super Admin', 'Admin', 'HR'] or session.get('permissions', {}).get('hr_view') %}
+        <button class="dropdown-btn">
+            <span><i class="fas fa-users"></i> HR</span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="dropdown-container">
+            <a href="{{ url_for('hr.index') }}" class="nav-item"><i class="fas fa-id-card"></i> Employee Directory</a>
+            <a href="{{ url_for('growth.admin_dashboard') }}" class="nav-item"><i class="fas fa-book-reader"></i> Growth
+                Manager</a>
+        </div>
+        {% endif %}
+
+
+
+        <!-- Settings Section -->
+        {% if session['role'] in ['Super Admin', 'Admin'] or session.get('permissions', {}).get('settings_view') %}
+        <button class="dropdown-btn">
+            <span><i class="fas fa-cogs"></i> Settings</span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="dropdown-container">
+            <a href="{{ url_for('settings.roles') }}" class="nav-item"><i class="fas fa-users-cog"></i> Role
+                Management</a>
+            <a href="{{ url_for('settings.integrations') }}" class="nav-item"><i class="fas fa-plug"></i> System
+                Integrations</a>
+            <a href="{{ url_for('settings.email') }}" class="nav-item"><i class="fas fa-envelope"></i> Mail
+                Configuration</a>
+        </div>
+        {% endif %}
+
+        {% if session['role'] in ['Super Admin', 'Admin', 'HR'] or session.get('permissions', {}).get('reports_view') %}
+        <a href="{{ url_for('reports.index') }}" class="nav-item" style="padding-left: 45px; font-size: 0.9em;"><i
+                class="fas fa-chart-line"></i> Reports</a>
+        {% endif %}
+
+        <!-- Accounts Section -->
+        {% if session['role'] in ['Super Admin', 'Admin', 'Accounts'] or session.get('permissions',
+        {}).get('accounts_view') %}
+        <button class="dropdown-btn">
+            <span><i class="fas fa-file-invoice-dollar"></i> Accounts</span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="dropdown-container">
+            <a href="{{ url_for('accounts.busy_analytics') }}" class="nav-item"><i class="fas fa-chart-pie"></i> BUSY
+                Analytics</a>
+            <a href="{{ url_for('accounts.followups') }}" class="nav-item"><i class="fas fa-calendar-alt"></i> Payment
+                Follow-up</a>
+            <a href="{{ url_for('orders.index') }}" class="nav-item"><i class="fas fa-shopping-cart"></i> Purchase
+                Orders</a>
+        </div>
+        {% endif %}
+
+        {% if session['role'] in ['Super Admin', 'Admin', 'Service', 'Service Head', 'Technician'] or
+        session.get('permissions', {}).get('service_view') %}
+        <a href="{{ url_for('service.dashboard') }}" class="nav-item"><i class="fas fa-tools"></i> Service</a>
+        {% endif %}
+
+        <div style="margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="{{ url_for('auth.logout') }}" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h3>{% block header_title %}Dashboard{% endblock %}</h3>
+            <div class="user-profile">
+                <span>Welcome, <b>{{ session.get('username', 'Guest') }}</b> ({{ session.get('role', 'N/A') }})</span>
+                <i class="fas fa-user-circle fa-2x" style="color:#d1d5db;"></i>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Sidebar Accordion Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var dropdowns = document.getElementsByClassName("dropdown-btn");
+            var currentPath = window.location.pathname;
+
+            for (var i = 0; i < dropdowns.length; i++) {
+                var btn = dropdowns[i];
+                var container = btn.nextElementSibling;
+
+                // Auto-open if child link matches current URL 
+                if (container) {
+                    var links = container.getElementsByTagName("a");
+                    var isActive = false;
+                    for (var j = 0; j < links.length; j++) {
+                        var href = links[j].getAttribute("href");
+                        // Basic matching ensuring it's not just '/' overlapping everything
+                        if (href && href !== '/' && currentPath.startsWith(href)) {
+                            isActive = true;
+                            links[j].style.color = "white"; // Highlight active sub-item
+                            break;
+                        }
+                    }
+
+                    if (isActive) {
+                        btn.classList.add("active");
+                        container.style.display = "block";
+                    }
+                }
+
+                // Toggle on click
+                btn.addEventListener("click", function () {
+                    this.classList.toggle("active");
+                    var dropdownContent = this.nextElementSibling;
+                    if (dropdownContent.style.display === "block") {
+                        dropdownContent.style.display = "none";
+                    } else {
+                        dropdownContent.style.display = "block";
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

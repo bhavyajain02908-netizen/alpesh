@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Add New Employee - Priya Agency{% endblock %}
+{% block header_title %}Add New Employee{% endblock %}
+
+{% block content %}
+<div class="card">
+    <form action="{{ url_for('hr.submit_employee') }}" method="POST" onsubmit="return disableButton();">
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin: 20px 0 15px 0; color: #4f46e5;">
+            Personal Details</h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Full Name</label>
+                <input type="text" name="full_name" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Father's Name</label>
+                <input type="text" name="father_name"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Mobile Number</label>
+                <input type="text" name="mobile" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Email ID</label>
+                <input type="email" name="email"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:500;">Current Address</label>
+            <textarea name="address_current" rows="3"
+                style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;"></textarea>
+        </div>
+
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin: 20px 0 15px 0; color: #4f46e5;">
+            Employment Details</h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Department</label>
+                <select name="department" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="">-- Select --</option>
+                    <option value="HR">HR</option>
+                    <option value="Sales">Sales (CRM)</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Accounts">Accounts</option>
+                    <option value="Service">Service / Technical</option>
+                    <option value="Inventory">Inventory / Store</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Role / Designation</label>
+                <select name="role" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Staff">Staff</option>
+                    <option value="Senior Staff">Senior Staff</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Team Leader">Team Leader</option>
+                    <option value="Technician">Technician</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Work Type</label>
+                <select name="work_type" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Office">Office</option>
+                    <option value="Field">Field</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Remote">Remote</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Joining Date</label>
+                <input type="date" name="joining_date" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Probation Period (Months)</label>
+                <input type="number" name="probation_period" value="3"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Shift Start Time</label>
+                <input type="time" name="shift_start_time" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Shift End Time</label>
+                <input type="time" name="shift_end_time" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Weekly Off</label>
+                <select name="weekly_off"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+                    <option value="Sunday">Sunday</option>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Basic Salary (₹)</label>
+                <input type="number" name="salary_basic"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+
+        <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin: 20px 0 15px 0; color: #4f46e5;">Login
+            Credentials (Optional)</h3>
+        <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 15px;">Create a login for this employee to access
+            the dashboard.</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Username</label>
+                <input type="text" name="username"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;"
+                    placeholder="e.g. john.doe">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Password</label>
+                <input type="password" name="password"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;"
+                    placeholder="Min 6 chars">
+            </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" id="submitBtn" class="btn" style="width: 100%;">Create Employee & Login</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function disableButton() {
+        var btn = document.getElementById('submitBtn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        btn.style.opacity = '0.7';
+        btn.style.pointerEvents = 'none';
+        return true;
+    }
+</script>
+{% endblock %}

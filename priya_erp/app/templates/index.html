@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center py-20">
+    <h1 class="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
+        Smart Workflow. <span class="text-indigo-600">Smart Growth.</span>
+    </h1>
+    <p class="mt-5 max-w-xl mx-auto text-xl text-gray-500">
+        The centralized ERP system for Priya Agency. Manage Sales, HR, Accounts, and SmartWiFi monitoring in one place.
+    </p>
+    <div class="mt-8 flex justify-center">
+        <div class="inline-flex rounded-md shadow">
+            <a href="{{ url_for('auth.login') }}"
+                class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                Get Started
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

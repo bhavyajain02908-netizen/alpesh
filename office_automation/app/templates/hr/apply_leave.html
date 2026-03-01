@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for Leave{% endblock %}
+{% block header_title %}Leave Management{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2><i class="fas fa-calendar-plus"></i> Apply for Leave</h2>
+    <form method="POST">
+        <div style="margin-bottom:15px;">
+            <label>Leave Type <span style="color:red">*</span></label>
+            <select name="leave_type" required class="form-control">
+                <option value="Sick Leave">Sick Leave</option>
+                <option value="Casual Leave">Casual Leave</option>
+                <option value="Earned Leave">Earned Leave</option>
+                <option value="Unpaid Leave">Unpaid Leave</option>
+            </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:15px;">
+            <div>
+                <label>Start Date <span style="color:red">*</span></label>
+                <input type="date" name="start_date" required class="form-control" onchange="calculateDays()">
+            </div>
+            <div>
+                <label>End Date <span style="color:red">*</span></label>
+                <input type="date" name="end_date" required class="form-control" onchange="calculateDays()">
+            </div>
+        </div>
+
+        <div style="margin-bottom:15px;">
+            <label>Total Days</label>
+            <input type="text" id="days_count" name="days_count" readonly class="form-control"
+                style="background:#f3f4f6;">
+        </div>
+
+        <div style="margin-bottom:15px;">
+            <label>Reason <span style="color:red">*</span></label>
+            <textarea name="reason" required class="form-control" rows="3" placeholder="Reason for leave..."></textarea>
+        </div>
+
+        <div style="text-align:right;">
+            <a href="{{ url_for('hr.index') }}" class="btn" style="background:#9ca3af;">Cancel</a>
+            <button type="submit" class="btn"><i class="fas fa-paper-plane"></i> Submit Application</button>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 20px auto;">
+    <h3>My Recent Leaves</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Dates</th>
+                <th>Days</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leave in my_leaves %}
+            <tr>
+                <td>{{ leave.leave_type }}</td>
+                <td>{{ leave.start_date }} to {{ leave.end_date }}</td>
+                <td>{{ leave.days_count }}</td>
+                <td>
+                    <span class="badge status-{{ leave.status.lower() }}">{{ leave.status }}</span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align:center;">No leave history.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function calculateDays() {
+        const start = document.getElementsByName('start_date')[0].valueAsDate;
+        const end = document.getElementsByName('end_date')[0].valueAsDate;
+
+        if (start && end) {
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+            document.getElementById('days_count').value = diffDays;
+        }
+    }
+</script>
+
+<style>
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        margin-top: 5px;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-approved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+</style>
+{% endblock %}

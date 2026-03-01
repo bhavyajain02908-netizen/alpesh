@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - Email{% endblock %}
+{% block header_title %}Settings - Email / SMTP Configuration{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="margin: 0;">Email / SMTP Configuration</h3>
+        <a href="{{ url_for('settings.email_templates') }}" class="btn-secondary"
+            style="background:#8b5cf6; color:white; border:none; padding: 8px 15px; text-decoration: none; border-radius: 5px;">
+            <i class="fas fa-envelope-open-text"></i> Manage Email Templates
+        </a>
+    </div>
+
+    <form action="{{ url_for('settings.update_global') }}" method="post"
+        style="background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid #e5e7eb;">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+            <div>
+                <label style="display:block; margin-bottom:5px; font-weight:500;">SMTP Server</label>
+                <input type="text" name="gs_smtp_server" value="{{ g_settings.get('smtp_server', '') }}"
+                    placeholder="e.g. smtp.gmail.com"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+            <div>
+                <label style="display:block; margin-bottom:5px; font-weight:500;">SMTP Port</label>
+                <input type="number" name="gs_smtp_port" value="{{ g_settings.get('smtp_port', '587') }}"
+                    placeholder="587" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:500;">Sender Name (Display Name)</label>
+            <input type="text" name="gs_smtp_sender_name" value="{{ g_settings.get('smtp_sender_name', '') }}"
+                placeholder="e.g. Priya Agency Accounts"
+                style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:500;">Email Address (Username)</label>
+            <input type="email" name="gs_smtp_username" value="{{ g_settings.get('smtp_username', '') }}"
+                placeholder="hello@priyaagency.in"
+                style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom:5px; font-weight:500;">Email Password (or App Password)</label>
+            <input type="password" name="gs_smtp_password" value="{{ g_settings.get('smtp_password', '') }}"
+                placeholder="Secure Password"
+                style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:5px;">
+            <small style="color: #6b7280;">If using Gmail, generate a 16-digit App Password from Google Security
+                settings.</small>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display: flex; align-items: center; gap: 10px; font-weight: 500; cursor: pointer;">
+                <input type="checkbox" name="gs_smtp_use_tls" value="1" {% if g_settings.get('smtp_use_tls', '1' )=='1'
+                    %}checked{% endif %}>
+                Use TLS Encryption (Recommended)
+            </label>
+        </div>
+
+        <button type="submit" class="btn" style="width:100%; background: #2563eb;"><i class="fas fa-save"></i> Save
+            Email Config</button>
+    </form>
+
+    <div style="margin-top: 25px; padding: 15px; border: 1px dashed #d1d5db; border-radius: 8px; background: white;">
+        <h5 style="margin-top: 0; color: #4b5563; margin-bottom: 10px;"><i class="fas fa-paper-plane"></i> Test SMTP
+            Connection</h5>
+        <form action="{{ url_for('settings.test_smtp') }}" method="post" style="display: flex; gap: 10px;">
+            <input type="email" name="test_email" required placeholder="Enter your email to test" class="input-field"
+                style="flex-grow: 1; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+            <button type="submit" class="btn-secondary" style="background: #10b981; color: white; border: none;"><i
+                    class="fas fa-vial"></i> Send Test</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

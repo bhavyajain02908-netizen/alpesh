@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Follow-up Calendar{% endblock %}
+{% block header_title %}Accounts Payment Follow-ups{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ url_for('accounts.outstandings') }}" class="btn-secondary"
+            style="padding: 10px 15px; border-radius: 5px; text-decoration: none; color: #374151; background: #f3f4f6;">
+            <i class="fas fa-file-invoice-dollar"></i> Back to Outstandings
+        </a>
+        <button onclick="openManualDueModal()" class="btn"
+            style="padding: 10px 15px; border-radius: 5px; background: #10b981; color: white;">
+            <i class="fas fa-plus"></i> Create Manual Due
+        </button>
+    </div>
+
+    <div class="card" style="margin: 0; padding: 10px 20px; display: inline-flex; align-items: center; gap: 15px;">
+        <span style="color: #6b7280; font-weight: 500;"><i class="fas fa-calendar-day"></i> Select Calendar Date:</span>
+        <form id="dateForm" method="GET" action="{{ url_for('accounts.followups') }}"
+            style="margin: 0; display: flex; gap: 10px;">
+            <input type="date" name="date" id="dateInput" value="{{ selected_date }}" required class="input-field"
+                style="padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;" onchange="this.form.submit()">
+            <a href="{{ url_for('accounts.followups', date=today) }}" class="btn"
+                style="background-color: {% if selected_date == today %}#3b82f6{% else %}#9ca3af{% endif %};">Today</a>
+        </form>
+    </div>
+</div>
+
+<!-- TOP DASHBOARD OUTLOOK -->
+<div style="margin-bottom: 25px;">
+    <h3 style="margin-top: 0; margin-bottom: 10px; color: #374151; font-size: 1.1rem;"><i class="fas fa-chart-line"></i>
+        Planning Horizon</h3>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <!-- Run Daily Auto-Emails Form -->
+        <form method="POST" action="{{ url_for('accounts.run_daily_emails') }}" style="margin: 0; display:flex;">
+            <button type="submit" class="btn"
+                onclick="return confirm('Send all pending auto-emails scheduled for today?');"
+                style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px 20px; font-size: 1.1rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); min-width: 140px; cursor: pointer;">
+                <span style="font-size: 2rem; margin-bottom: 5px;"><i class="fas fa-paper-plane"></i></span>
+                <span style="font-size: 0.85rem; font-weight: bold; text-transform: uppercase;">Send Emails</span>
+            </button>
+        </form>
+
+        <!-- Overdue Master Button -->
+        <a href="#overdueSection" class="btn"
+            style="background-color: #ef4444; border-color: #dc2626; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px 20px; font-size: 1.1rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.4); min-width: 140px; text-decoration: none;">
+            <span style="font-size: 2rem; font-weight: bold; margin-bottom: 5px;">{{ total_overdue
+                }}</span>
+            <span style="font-size: 0.9rem;">Old & Overdue</span>
+        </a>
+
+        <!-- Next 7 Days Buttons -->
+        {% for day in seven_days %}
+        <a href="#"
+            onclick="document.getElementById('dateInput').value='{{ day.date_str }}'; document.getElementById('dateForm').submit();"
+            style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+                  {% if day.date_str == selected_date %}background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);{% else %}background: white; color: #374151; border: 1px solid #e5e7eb;{% endif %} 
+                  padding: 10px 15px; border-radius: 8px; min-width: 100px; transition: transform 0.2s;">
+            <div
+                style="font-size: 1.8rem; font-weight: bold; line-height: 1; {% if day.count > 0 and day.date_str != selected_date %}color: #059669;{% endif %}">
+                {{ day.count }}</div>
+            <div
+                style="font-size: 0.75rem; font-weight: 500; text-transform: uppercase; margin-top: 5px; {% if day.date_str == selected_date %}opacity: 0.9;{% else %}color: #6b7280;{% endif %}">
+                {{ day.display }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Date Specific List -->
+<div class="card" style="margin-bottom: 30px; border-top: 4px solid #3b82f6;">
+    <h3 style="margin-top: 0; margin-bottom: 15px; color: #1e3a8a;">
+        <i class="fas fa-calendar-check"></i> Follow-ups for {{ selected_date }}
+    </h3>
+    <div class="table-container">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background-color: #eff6ff;">
+                    <th style="padding: 12px; border-bottom: 2px solid #bfdbfe;">Party Name</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #bfdbfe; text-align: right;">Live Due (₹)</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #bfdbfe; text-align: center;">Overdue Days</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #bfdbfe;">Last Reminded</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #bfdbfe;">Via</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #bfdbfe;">Reply Notes</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #bfdbfe; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in date_list %}
+                <tr style="border-bottom: 1px solid #e5e7eb; transition: background-color 0.2s;">
+                    <td style="padding: 12px; font-weight: bold; color: #1f2937;">{{ f.party_name }}</td>
+                    <td style="padding: 12px; text-align: right; font-weight: bold; color: #ef4444;">{{
+                        '{:,.2f}'.format(f.live_due_amount) }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        {% if f.overdue_days > 0 %}
+                        <span
+                            style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 0.8rem;">{{
+                            f.overdue_days }} Days</span>
+                        {% else %}
+                        <span style="color: #10b981; font-weight: 500;">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; color: #6b7280; font-size: 0.9rem;">
+                        {{ f.last_reminder_date.split(' ')[0] if f.last_reminder_date else 'N/A' }}
+                    </td>
+                    <td style="padding: 12px;">
+                        <span style="background: #f3f4f6; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem;"><i
+                                class="fas fa-bullhorn" style="color:#6b7280;margin-right:4px;"></i>{{ f.reminded_via
+                            }}</span>
+                    </td>
+                    <td style="padding: 12px; color: #4b5563; font-size: 0.95rem;">{{ f.reply_notes }}</td>
+                    <td style="padding: 12px; text-align: center; display: flex; gap: 5px; justify-content: center;">
+                        <button
+                            onclick="openForwardModal('{{ f.id }}', '{{ f.party_name|escape }}', '{{ f.party_email|escape if f.party_email else '' }}', '{{ f.email_template_id if f.email_template_id else '' }}')"
+                            class="btn" style="background-color: #f59e0b; padding: 6px 10px; font-size: 0.8rem;"><i
+                                class="fas fa-forward"></i> Forward</button>
+                        <form method="POST" action="{{ url_for('accounts.mark_done', f_id=f.id) }}" style="margin: 0;">
+                            <button type="submit" class="btn"
+                                style="background-color: #10b981; padding: 6px 10px; font-size: 0.8rem;"
+                                onclick="return confirm('Mark this follow-up as Done/Payment Received?')"><i
+                                    class="fas fa-check"></i> Done</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 30px; color: #6b7280; font-size: 1.1rem;">No
+                        follow-ups scheduled for {{ selected_date }}.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pending Overdue List -->
+{% if overdue %}
+<div id="overdueSection" class="card" style="border-top: 4px solid #ef4444; margin-top: 40px; scroll-margin-top: 20px;">
+    <h3 style="margin-top: 0; margin-bottom: 15px; color: #991b1b;">
+        <i class="fas fa-exclamation-circle"></i> Pending / Overdue Follow-ups (Before {{ today }})
+    </h3>
+    <div class="table-container">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background-color: #fef2f2;">
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca;">Party Name</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca; text-align: right;">Live Due (₹)</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca; text-align: center;">Committed On</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca; text-align: center;">Overdue Days</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca;">Last Reminded</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca;">Via</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca;">Reply Notes</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #fecaca; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in overdue %}
+                <tr style="border-bottom: 1px solid #e5e7eb; transition: background-color 0.2s;">
+                    <td style="padding: 12px; font-weight: bold; color: #1f2937;">{{ f.party_name }}</td>
+                    <td style="padding: 12px; text-align: right; font-weight: bold; color: #ef4444;">{{
+                        '{:,.2f}'.format(f.live_due_amount) }}</td>
+                    <td style="padding: 12px; text-align: center; color: #991b1b; font-weight: bold;">{{
+                        f.committed_date }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <span
+                            style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 0.8rem;">{{
+                            f.overdue_days }} Days</span>
+                    </td>
+                    <td style="padding: 12px; color: #6b7280; font-size: 0.9rem;">
+                        {{ f.last_reminder_date.split(' ')[0] if f.last_reminder_date else 'N/A' }}
+                    </td>
+                    <td style="padding: 12px;">
+                        <span style="background: #f3f4f6; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem;"><i
+                                class="fas fa-bullhorn" style="color:#6b7280;margin-right:4px;"></i>{{ f.reminded_via
+                            }}</span>
+                    </td>
+                    <td style="padding: 12px; color: #4b5563; font-size: 0.95rem;">{{ f.reply_notes }}</td>
+                    <td style="padding: 12px; text-align: center; display: flex; gap: 5px; justify-content: center;">
+                        <button
+                            onclick="openForwardModal('{{ f.id }}', '{{ f.party_name|escape }}', '{{ f.party_email|escape if f.party_email else '' }}', '{{ f.email_template_id if f.email_template_id else '' }}')"
+                            class="btn" style="background-color: #f59e0b; padding: 6px 10px; font-size: 0.8rem;"><i
+                                class="fas fa-forward"></i> Fwd</button>
+                        <form method="POST" action="{{ url_for('accounts.mark_done', f_id=f.id) }}" style="margin: 0;">
+                            <button type="submit" class="btn"
+                                style="background-color: #10b981; padding: 6px 10px; font-size: 0.8rem;"
+                                onclick="return confirm('Mark this follow-up as Done?')"><i
+                                    class="fas fa-check"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Forward Modal -->
+<div id="forwardModal" class="modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div class="modal-content"
+        style="background: white; padding: 25px; border-radius: 10px; width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h3 style="margin-top: 0;">Forward Follow-up for <br><span id="fwPartyName" style="color: #3b82f6;"></span></h3>
+        <form id="forwardForm" method="POST" action="">
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">New Committed Date</label>
+                <input type="date" name="new_date" required class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Reminded Via</label>
+                <select name="reminded_via" required class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+                    <option value="Call">Call</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Email">Email</option>
+                    <option value="Visit">Visit</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Party Email Address (Optional)</label>
+                <input type="email" name="party_email" id="fwPartyEmail" placeholder="client@example.com"
+                    class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+                <small style="color: #6b7280;">If entered, an auto-email can be sent on the new date.</small>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">Auto Email Template</label>
+                <select name="email_template_id" id="fwTemplateId" class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
+                    <option value="">-- No Auto Email --</option>
+                    {% for t in templates %}
+                    <option value="{{ t.id }}">{{ t.template_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-weight:500;">New Reply / Notes</label>
+                <textarea name="reply_notes" required rows="3" class="input-field"
+                    style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;"
+                    placeholder="What did the party say?"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn-secondary"
+                    onclick="document.getElementById('forwardModal').style.display='none'"
+                    style="padding: 8px 15px; border-radius: 4px; background: #e5e7eb; color: #374151;">Cancel</button>
+                <button type="submit" class="btn"
+                    style="background-color: #3b82f6; padding: 8px 15px; border-radius: 4px;">Forward Date</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openForwardModal(id, partyName, partyEmail, templateId) {
+        document.getElementById('fwPartyName').textContent = partyName;
+        document.getElementById('fwPartyEmail').value = partyEmail || '';
+        document.getElementById('fwTemplateId').value = templateId || '';
+        document.getElementById('forwardForm').action = "/accounts/forward_followup/" + id;
+        document.getElementById('forwardModal').style.display = 'flex';
+    }
+</script>
+
+<!-- Manual Due Modal -->
+<div id="manualDueModal" class="modal"
+    style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);">
+    <div class="modal-content"
+        style="background-color:#fff; margin:10% auto; padding:20px; border-radius:8px; width:450px; max-width:90%;">
+        <h3 style="margin-top:0; color:#1e3a8a;"><i class="fas fa-plus-circle"></i> Create Manual Due</h3>
+        <p style="color:#6b7280; font-size:0.9rem; margin-bottom:15px;">Manually schedule a payment follow-up.</p>
+
+        <form method="POST" action="{{ url_for('accounts.add_followup') }}">
+            <div style="margin-bottom:15px;">
+                <label>Party Name <span style="color:red">*</span></label>
+                <input type="text" name="party_name" required class="input-field"
+                    style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px; margin-top:5px;">
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Due Amount (₹) <span style="color:red">*</span></label>
+                <input type="number" step="0.01" name="due_amount" required class="input-field"
+                    style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px; margin-top:5px;">
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Follow-up Date <span style="color:red">*</span></label>
+                <input type="date" name="committed_date" required class="input-field"
+                    style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px; margin-top:5px;">
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Party Email <small>(Optional)</small></label>
+                <input type="email" name="party_email" class="input-field"
+                    style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px; margin-top:5px;">
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Auto-Email Template <small>(Optional)</small></label>
+                <select name="email_template_id" class="input-field"
+                    style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px; margin-top:5px;">
+                    <option value="">-- No Auto-Email --</option>
+                    {% for tmpl in templates %}
+                    <option value="{{ tmpl.id }}">{{ tmpl.template_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <input type="hidden" name="reminded_via" value="Manual Entry">
+            <input type="hidden" name="reply_notes" value="Manually Created Due">
+            <input type="hidden" name="source_page" value="followups">
+
+            <div style="text-align:right;">
+                <button type="button" onclick="closeManualDueModal()" class="btn-secondary"
+                    style="padding:8px 15px; border-radius:4px; background:#f3f4f6; border:1px solid #d1d5db; cursor:pointer;">Cancel</button>
+                <button type="submit" class="btn"
+                    style="padding:8px 15px; border-radius:4px; background:#10b981; color:white; border:none; cursor:pointer;">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openManualDueModal() {
+        document.getElementById('manualDueModal').style.display = 'block';
+    }
+
+    function closeManualDueModal() {
+        document.getElementById('manualDueModal').style.display = 'none';
+    }
+</script>
+
+{% endblock %}

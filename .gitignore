@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# Environment & Secrets
+.env
+*.env
+
+# Database files
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# OAuth tokens
+token.json
+
+# Temp/debug files
+*.log
+server_log.txt
+test_output.txt
+check_*.txt
+pg_*.txt
+rm_lock.txt

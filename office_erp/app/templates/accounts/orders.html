@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase Orders - Accounts & Inventory{% endblock %}
+{% block header_title %}Purchase Orders & Inventory{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2><i class="fas fa-boxes"></i> Purchase Order Workflow</h2>
+        <button onclick="document.getElementById('newOrderModal').style.display='block'" class="btn">
+            <i class="fas fa-plus"></i> New Order
+        </button>
+    </div>
+
+    <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; margin-bottom:20px;">
+        <!-- TABS -->
+        <div style="display:flex; gap:20px;">
+            <div id="tab-active" onclick="switchTab('active')"
+                style="padding:10px 20px; border-bottom:3px solid #4f46e5; color:#4f46e5; font-weight:bold; cursor:pointer;">
+                Active Orders
+            </div>
+            <div id="tab-history" onclick="switchTab('history')"
+                style="padding:10px 20px; border-bottom:3px solid transparent; color:#6b7280; cursor:pointer;">
+                Order History
+            </div>
+        </div>
+
+        <!-- SEARCH -->
+        <div style="padding-bottom:10px;">
+            <input type="text" id="orderSearch" onkeyup="filterOrders()" placeholder="Search orders..."
+                style="padding:8px; border:1px solid #d1d5db; border-radius:4px; width:250px;">
+        </div>
+    </div>
+
+    <!-- Active Orders Content -->
+    <div id="content-active">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f9fafb; text-align:left;">
+                    <th style="padding:12px;">Item Name</th>
+                    <th style="padding:12px;">Qty</th>
+                    <th style="padding:12px;">Supplier</th>
+                    <th style="padding:12px;">Status</th>
+                    <th style="padding:12px;">Courier Details</th>
+                    <th style="padding:12px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in active_orders %}
+                <tr style="border-bottom:1px solid #f3f4f6;">
+                    <td style="padding:12px; font-weight:500;">{{ order.item_name }}</td>
+                    <td style="padding:12px;">{{ order.quantity }}</td>
+                    <td style="padding:12px;">{{ order.supplier_name if order.supplier_name else '-' }}</td>
+                    <td style="padding:12px;">
+                        <span
+                            style="padding:4px 10px; border-radius:15px; font-size:0.85rem;
+                            background: {{ '#e5e7eb' if order.status in ['Pending', 'Waiting'] else '#fef3c7' if order.status == 'Ordered' else '#dbeafe' }};
+                            color: {{ '#374151' if order.status in ['Pending', 'Waiting'] else '#92400e' if order.status == 'Ordered' else '#1e40af' }};">
+                            {{ order.status }}
+                        </span>
+                        <div style="font-size:0.75rem; color:#9ca3af; margin-top:4px;">
+                            By: {{ order.creator_name }}
+                        </div>
+                    </td>
+                    <td style="padding:12px;">
+                        {% if order.courier_name %}
+                        <div><b>{{ order.courier_name }}</b></div>
+                        <div style="font-size:0.85rem; color:#6b7280;">Trk: {{ order.tracking_id }}</div>
+                        {% else %}
+                        <span style="color:#9ca3af;">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding:12px;">
+                        <!-- Edit Button -->
+                        <button class="btn" style="background:#6366f1; padding:5px 10px; font-size:0.8rem;"
+                            onclick='openEditModal(JSON.parse(`{{ order|tojson }}`))'>
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+
+                        <!-- Quick Actions -->
+                        {% if order.status == 'Ordered' %}
+                        <button onclick="openCourierModal('{{ order.id }}')" class="btn"
+                            style="background:#f59e0b; padding:5px 10px; font-size:0.8rem; margin-left:5px;">
+                            <i class="fas fa-truck"></i>
+                        </button>
+                        {% endif %}
+
+                        {% if order.status == 'Shipped' %}
+                        <form action="{{ url_for('accounts.mark_received', id=order.id) }}" method="POST"
+                            style="display:inline; margin-left:5px;">
+                            <button type="submit" class="btn"
+                                style="background:#10b981; padding:5px 10px; font-size:0.8rem;"
+                                onclick="return confirm('Confirm material received? This will close the order.')">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:20px; color:#9ca3af;">No active orders.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- History Content -->
+    <div id="content-history" style="display:none;">
+        <table style="width:100%; border-collapse:collapse; opacity:0.9;">
+            <thead>
+                <tr style="background:#f9fafb; text-align:left;">
+                    <th style="padding:12px;">Item</th>
+                    <th style="padding:12px;">Qty</th>
+                    <th style="padding:12px;">Supplier</th>
+                    <th style="padding:12px;">Status</th>
+                    <th style="padding:12px;">Date</th>
+                    <th style="padding:12px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in history_orders %}
+                <tr style="border-bottom:1px solid #f3f4f6;">
+                    <td style="padding:12px;">{{ order.item_name }}</td>
+                    <td style="padding:12px;">{{ order.quantity }}</td>
+                    <td style="padding:12px;">{{ order.supplier_name }}</td>
+                    <td style="padding:12px;"><span style="color:#10b981; font-weight:bold;">Received</span></td>
+                    <td style="padding:12px; font-size:0.85rem;">{{ order.updated_at }}</td>
+                    <td style="padding:12px;">
+                        <button class="btn" style="background:#6366f1; padding:2px 8px; font-size:0.7rem;"
+                            onclick='openEditModal(JSON.parse(`{{ order|tojson }}`))'>
+                            Edit
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SCRIPTS for TABS -->
+<script>
+    function switchTab(tab) {
+        // Reset Tabs
+        document.getElementById('tab-active').style.borderBottom = '3px solid transparent';
+        document.getElementById('tab-active').style.color = '#6b7280';
+        document.getElementById('tab-history').style.borderBottom = '3px solid transparent';
+        document.getElementById('tab-history').style.color = '#6b7280';
+
+        // Hide Content
+        document.getElementById('content-active').style.display = 'none';
+        document.getElementById('content-history').style.display = 'none';
+
+        // Activate Selected
+        document.getElementById('tab-' + tab).style.borderBottom = '3px solid #4f46e5';
+        document.getElementById('tab-' + tab).style.color = '#4f46e5';
+        document.getElementById('content-' + tab).style.display = 'block';
+    }
+</script>
+
+<!-- NEW ORDER MODAL -->
+<div id="newOrderModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100;">
+    <div
+        style="background:white; width:450px; margin:30px auto; padding:25px; border-radius:12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);">
+        <div
+            style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:15px; margin-bottom:20px;">
+            <h3 style="margin:0; color:#1f2937;"><i class="fas fa-plus-circle"
+                    style="color:#4f46e5; margin-right:8px;"></i> Create New Purchase Order</h3>
+            <button onclick="document.getElementById('newOrderModal').style.display='none'"
+                style="background:none; border:none; font-size:1.5rem; color:#9ca3af; cursor:pointer;">&times;</button>
+        </div>
+        <form action="{{ url_for('accounts.create_order') }}" method="POST">
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:600; font-size:0.9rem; color:#4b5563;">Item
+                    Name (Shortage) *</label>
+                <input type="text" name="item_name" required
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:6px; outline:none; font-size:0.95rem;">
+            </div>
+            <div style="display:flex; gap:15px; margin-bottom:15px;">
+                <div style="flex:1;">
+                    <label
+                        style="display:block; margin-bottom:5px; font-weight:600; font-size:0.9rem; color:#4b5563;">Quantity
+                        *</label>
+                    <input type="number" name="quantity" required min="1"
+                        style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:6px; outline:none; font-size:0.95rem;">
+                </div>
+                <div style="flex:1;">
+                    <label
+                        style="display:block; margin-bottom:5px; font-weight:600; font-size:0.9rem; color:#4b5563;">Initial
+                        Status</label>
+                    <select name="status"
+                        style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:6px; outline:none; font-size:0.95rem; background:white;">
+                        <option value="Pending">1. Pending</option>
+                        <option value="Waiting">2. Waiting</option>
+                        <option value="Ordered">3. Ordered</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom:25px;">
+                <label
+                    style="display:block; margin-bottom:5px; font-weight:600; font-size:0.9rem; color:#4b5563;">Supplier
+                    (Optional)</label>
+                <input type="text" name="supplier_name" placeholder="Leave empty if undecided"
+                    style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:6px; outline:none; font-size:0.95rem;">
+            </div>
+            <button type="submit"
+                style="width:100%; background:#4f46e5; color:white; border:none; padding:12px; border-radius:6px; font-size:1rem; font-weight:bold; cursor:pointer; transition:background 0.2s;">
+                <i class="fas fa-save" style="margin-right:8px;"></i> Create Order
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- COURIER MODAL (Quick Action) -->
+<div id="courierModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100;">
+    <div style="background:white; width:400px; margin:100px auto; padding:20px; border-radius:8px;">
+        <h3>Update Courier Details</h3>
+        <form id="courierForm" method="POST">
+            <div style="margin-bottom:15px;">
+                <label>Courier Name</label>
+                <input type="text" name="courier_name" required placeholder="e.g. DTDC, BlueDart"
+                    style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <div style="margin-bottom:15px;">
+                <label>Tracking ID / Docket No</label>
+                <input type="text" name="tracking_id" required
+                    style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <div style="text-align:right;">
+                <button type="button" onclick="document.getElementById('courierModal').style.display='none'"
+                    style="background:#ddd; border:none; padding:8px 15px; cursor:pointer; margin-right:10px;">Cancel</button>
+                <button type="submit" class="btn" style="background:#f59e0b;">Update & Ship</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- EDIT ORDER MODAL -->
+<div id="editOrderModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100;">
+    <div style="background:white; width:400px; margin:50px auto; padding:20px; border-radius:8px;">
+        <h3>Edit Order Details</h3>
+        <form id="editOrderForm" method="POST">
+            <div style="margin-bottom:10px;">
+                <label>Item Name</label>
+                <input type="text" id="edit_item_name" name="item_name" required
+                    style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <div style="flex:1;">
+                    <label>Quantity</label>
+                    <input type="number" id="edit_quantity" name="quantity" required
+                        style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                </div>
+                <div style="flex:1;">
+                    <label>Supplier</label>
+                    <input type="text" id="edit_supplier" name="supplier_name"
+                        style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                </div>
+            </div>
+            <div style="margin-bottom:15px;">
+                <label>Status</label>
+                <select id="edit_status" name="status"
+                    style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                    <option value="Pending">Pending</option>
+                    <option value="Waiting">Waiting</option>
+                    <option value="Ordered">Ordered</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Received">Received</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div style="margin-bottom:10px;">
+                <label>Courier Name</label>
+                <input type="text" id="edit_courier" name="courier_name"
+                    style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <div style="margin-bottom:15px;">
+                <label>Tracking ID</label>
+                <input type="text" id="edit_tracking" name="tracking_id"
+                    style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <div style="text-align:right;">
+                <button type="button" onclick="document.getElementById('editOrderModal').style.display='none'"
+                    style="background:#ddd; border:none; padding:8px 15px; cursor:pointer; margin-right:10px;">Cancel</button>
+                <button type="submit" class="btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openCourierModal(orderId) {
+        let form = document.getElementById('courierForm');
+        form.action = "/accounts/orders/" + orderId + "/update_courier";
+        document.getElementById('courierModal').style.display = 'block';
+    }
+
+    function openEditModal(order) {
+        let form = document.getElementById('editOrderForm');
+        form.action = "/accounts/orders/" + order.id + "/edit";
+
+        document.getElementById('edit_item_name').value = order.item_name;
+        document.getElementById('edit_quantity').value = order.quantity;
+        document.getElementById('edit_supplier').value = order.supplier_name || '';
+        document.getElementById('edit_status').value = order.status;
+        document.getElementById('edit_courier').value = order.courier_name || '';
+        document.getElementById('edit_tracking').value = order.tracking_id || '';
+
+        document.getElementById('editOrderModal').style.display = 'block';
+    }
+</script>
+
+{% endblock %}

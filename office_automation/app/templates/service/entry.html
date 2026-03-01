@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}New Service Entry{% endblock %}
+{% block header_title %}Service Reception{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2><i class="fas fa-cart-plus"></i> New Service Entry</h2>
+        <input type="date" id="entryDate" class="form-control" style="width:150px;">
+    </div>
+    <hr>
+
+    <!-- 1. Customer Details -->
+    <div style="background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:20px;">
+        <h4 style="margin-top:0; color:#475569;">Customer Details</h4>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:15px;">
+            <div style="position:relative;">
+                <label>Customer Name / Party Name <span style="color:red">*</span></label>
+                <input type="text" id="custName" class="form-control" placeholder="Search or Enter Name"
+                    onkeyup="searchCustomer(this.value)" autocomplete="off">
+                <div id="custSuggestions"
+                    style="position:absolute; background:white; border:1px solid #ddd; width:100%; z-index:10; display:none; max-height:200px; overflow-y:auto;">
+                </div>
+            </div>
+            <div>
+                <label>Mobile Number <span style="color:red">*</span></label>
+                <input type="text" id="custMobile" class="form-control" placeholder="10 Digit Mobile">
+            </div>
+            <div>
+                <label>Reference / Challan No (Optional)</label>
+                <input type="text" id="custRef" class="form-control" placeholder="e.g. Their Challan 123">
+            </div>
+            <div style="grid-column: span 2;">
+                <label>Address</label>
+                <input type="text" id="custAddress" class="form-control" placeholder="Full Address">
+            </div>
+            <div>
+                <label>GST No (Optional)</label>
+                <input type="text" id="custGst" class="form-control" placeholder="GST Number">
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Items List -->
+    <h4 style="color:#475569;">Product Details</h4>
+    <table class="table" style="width:100%; border-collapse:collapse;" id="itemsTable">
+        <thead style="background:#e0e7ff;">
+            <tr>
+                <th style="padding:10px;">Item Name*</th>
+                <th style="padding:10px;">Brand/Company</th>
+                <th style="padding:10px;">Model No</th>
+                <th style="padding:10px;">Serial No*</th>
+                <th style="padding:10px;">Warranty</th>
+                <th style="padding:10px;">Problem*</th>
+                <th style="padding:10px;">Accessories</th>
+                <th style="padding:10px;">Action</th>
+            </tr>
+        </thead>
+        <tbody id="itemsBody">
+            <!-- Dynamic Rows -->
+        </tbody>
+    </table>
+
+    <button type="button" onclick="addItemRow()" class="btn" style="background:#4f46e5; margin-top:10px;">
+        <i class="fas fa-plus"></i> Add More Item
+    </button>
+
+    <div style="margin-top:30px; text-align:right; border-top:1px solid #eee; padding-top:20px;">
+        <a href="{{ url_for('service.dashboard') }}" class="btn" style="background:#9ca3af;">Cancel</a>
+        <button onclick="submitForm()" class="btn" style="background:#10b981; padding:10px 30px;">
+            <i class="fas fa-save"></i> Save All Entries
+        </button>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        margin-top: 5px;
+    }
+
+    .suggestion-item {
+        padding: 8px;
+        cursor: pointer;
+        border-bottom: 1px solid #eee;
+    }
+
+    .suggestion-item:hover {
+        background: #f3f4f6;
+    }
+</style>
+
+<script>
+    // Set Date to Today
+    document.getElementById('entryDate').valueAsDate = new Date();
+
+    function addItemRow() {
+        const tbody = document.getElementById('itemsBody');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><input type="text" class="form-control item-product" placeholder="Product Name"></td>
+            <td><input type="text" class="form-control item-brand" placeholder="Brand"></td>
+            <td><input type="text" class="form-control item-model" placeholder="Model"></td>
+            <td><input type="text" class="form-control item-serial" placeholder="Serial No"></td>
+            <td>
+                <select class="form-control item-warranty">
+                    <option value="In Warranty">In Warranty</option>
+                    <option value="Out Warranty">Out Warranty</option>
+                    <option value="AMC">AMC</option>
+                </select>
+            </td>
+            <td><input type="text" class="form-control item-problem" placeholder="Describe Issue"></td>
+            <td><input type="text" class="form-control item-access" placeholder="Adapter etc."></td>
+            <td style="text-align:center;">
+                <button onclick="this.closest('tr').remove()" style="color:red; background:none; border:none; cursor:pointer;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    // Add one row by default
+    addItemRow();
+
+    // Customer Search API
+    let debounceTimer;
+    function searchCustomer(query) {
+        if (query.length < 2) {
+            document.getElementById('custSuggestions').style.display = 'none';
+            return;
+        }
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            fetch(`/service/customer_search?q=${query}`)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('custSuggestions');
+                    list.innerHTML = '';
+                    if (data.length > 0) {
+                        list.style.display = 'block';
+                        data.forEach(cust => {
+                            const div = document.createElement('div');
+                            div.className = 'suggestion-item';
+                            div.innerHTML = `<b>${cust.name}</b> <small>(${cust.mobile})</small>`;
+                            div.onclick = () => {
+                                document.getElementById('custName').value = cust.name;
+                                document.getElementById('custMobile').value = cust.mobile;
+                                document.getElementById('custAddress').value = cust.address || '';
+                                document.getElementById('custGst').value = cust.gst_no || '';
+                                list.style.display = 'none';
+                            };
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.style.display = 'none';
+                    }
+                });
+        }, 300);
+    }
+
+    // Close suggestions on click outside
+    document.addEventListener('click', function (e) {
+        if (e.target.id !== 'custName') {
+            document.getElementById('custSuggestions').style.display = 'none';
+        }
+    });
+
+    function submitForm() {
+        const payload = {
+            entry_date: document.getElementById('entryDate').value,
+            customer_name: document.getElementById('custName').value,
+            mobile: document.getElementById('custMobile').value,
+            address: document.getElementById('custAddress').value,
+            gst_no: document.getElementById('custGst').value,
+            ref_no: document.getElementById('custRef').value,
+            items: []
+        };
+
+        if (!payload.customer_name || !payload.mobile) {
+            alert("Customer Name and Mobile are required!");
+            return;
+        }
+
+        const rows = document.querySelectorAll('#itemsBody tr');
+        let isValid = true;
+        rows.forEach(row => {
+            const product = row.querySelector('.item-product').value;
+            const serial = row.querySelector('.item-serial').value;
+            const problem = row.querySelector('.item-problem').value;
+
+            if (product && serial && problem) {
+                payload.items.push({
+                    product_name: product,
+                    brand: row.querySelector('.item-brand').value,
+                    model_no: row.querySelector('.item-model').value,
+                    serial_no: serial,
+                    warranty: row.querySelector('.item-warranty').value,
+                    problem: problem,
+                    accessories: row.querySelector('.item-access').value
+                });
+            } else if (product || serial || problem) {
+                // Partial row
+                isValid = false;
+            }
+        });
+
+        if (!isValid) alert("Please fill all required fields (*) for items.");
+        if (payload.items.length === 0) {
+            alert("Please add at least one item.");
+            return;
+        }
+
+        fetch('/service/entry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    alert("Error saving: " + (data.error || 'Unknown'));
+                }
+            });
+    }
+</script>
+{% endblock %}

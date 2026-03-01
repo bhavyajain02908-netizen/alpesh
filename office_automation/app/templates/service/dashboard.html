@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Service Dashboard - Priya Agency{% endblock %}
+{% block header_title %}Service & Repairs{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Service Center Dashboard</h2>
+    <a href="{{ url_for('service.entry') }}" class="btn">
+        <i class="fas fa-plus-circle"></i> New Service Entry
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <a href="{{ url_for('service.list_entries') }}" style="text-decoration:none; color:inherit;">
+        <div class="stat-card" style="cursor:pointer; transition:transform 0.2s;">
+            <div class="stat-value">{{ stats.total }}</div>
+            <div class="stat-label">Total Service Jobs</div>
+            <div style="font-size:0.8rem; color:#6b7280; margin-top:5px;">All Entries Recorded</div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('service.list_entries', status='Pending Dispatch') }}"
+        style="text-decoration:none; color:inherit;">
+        <div class="stat-card" style="border-left: 4px solid #f59e0b; cursor:pointer; transition:transform 0.2s;">
+            <div class="stat-value" style="color:#f59e0b;">{{ stats.pending_dispatch }}</div>
+            <div class="stat-label">Pending Dispatch</div>
+            <div style="font-size:0.8rem; color:#6b7280; margin-top:5px;">Needs Courier</div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('service.list_entries', status='Dispatched') }}" style="text-decoration:none; color:inherit;">
+        <div class="stat-card" style="border-left: 4px solid #3b82f6; cursor:pointer; transition:transform 0.2s;">
+            <div class="stat-value" style="color:#3b82f6;">{{ stats.dispatched }}</div>
+            <div class="stat-label">At Service Center</div>
+            <div style="font-size:0.8rem; color:#6b7280; margin-top:5px;">Awaiting Return</div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('service.list_entries', status='Ready') }}" style="text-decoration:none; color:inherit;">
+        <div class="stat-card" style="border-left: 4px solid #10b981; cursor:pointer; transition:transform 0.2s;">
+            <div class="stat-value" style="color:#10b981;">{{ stats.ready }}</div>
+            <div class="stat-label">Ready for Delivery</div>
+            <div style="font-size:0.8rem; color:#6b7280; margin-top:5px;">Customer Pickup</div>
+        </div>
+    </a>
+</div>
+
+<div class="card" style="margin-top:30px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h3>Quick Actions</h3>
+    </div>
+    <div style="display:flex; gap:15px;">
+        <a href="{{ url_for('service.dispatch') }}" class="btn"
+            style="background:#f3f4f6; color:#374151; border:1px solid #d1d5db;">
+            <i class="fas fa-truck"></i> Create Dispatch Challan
+        </a>
+        <a href="{{ url_for('service.receive_back') }}" class="btn"
+            style="background:#f3f4f6; color:#374151; border:1px solid #d1d5db;">
+            <i class="fas fa-undo"></i> Receive from Service Center
+        </a>
+        <a href="{{ url_for('service.list_entries') }}" class="btn"
+            style="background:#f3f4f6; color:#374151; border:1px solid #d1d5db;">
+            <i class="fas fa-list"></i> View All Entries
+        </a>
+    </div>
+</div>
+
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #6366f1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #111827;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #4b5563;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

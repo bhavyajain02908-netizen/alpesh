@@ -1,0 +1,12 @@
+# FastAPI
+fastapi
+uvicorn[standard]
+
+# Database
+sqlalchemy
+psycopg2-binary
+alembic
+
+# Config
+pydantic-settings
+python-dotenv
