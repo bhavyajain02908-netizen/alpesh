@@ -74,6 +74,19 @@ test("Generate Content", "POST", f"{BASE}/ai/generate-content", json={
 test("Performance Analysis", "GET", f"{BASE}/ai/performance/99")
 test("Training Recommend", "GET", f"{BASE}/ai/recommend/99")
 
+# 5. Training Delivery
+print("\n[5] Training Delivery:")
+test("Assign Training", "POST", f"{BASE}/training/assign", json={
+    "staff_id": 99, "training_id": 1
+})
+test("Assign Training 2", "POST", f"{BASE}/training/assign", json={
+    "staff_id": 99, "training_id": 2
+})
+test("Get Assigned Training", "GET", f"{BASE}/training/99")
+test("Filter by Status", "GET", f"{BASE}/training/99?status=assigned")
+test("Complete Training", "POST", f"{BASE}/training/1/complete")
+test("Verify Completed", "GET", f"{BASE}/training/99?status=completed")
+
 # Summary
 print("\n" + "=" * 50)
 print(f"  Results: {PASS} passed, {FAIL} failed")
