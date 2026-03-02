@@ -7,26 +7,31 @@ import requests
 BASE = "http://localhost:8000"
 PASS = 0
 FAIL = 0
+AUTH_TOKEN = None  # Will be set after login test
 
-def test(name, method, url, json=None, expect_status=None):
+
+def test(name, method, url, json=None, expect_status=None, headers=None):
     global PASS, FAIL
     try:
         if method == "GET":
-            r = requests.get(url)
+            r = requests.get(url, headers=headers)
         else:
-            r = requests.post(url, json=json)
+            r = requests.post(url, json=json, headers=headers)
 
         status = expect_status or (201 if method == "POST" else 200)
         if r.status_code == status or r.status_code == 200:
             PASS += 1
             print(f"  [PASS] {name}")
+            return r
         else:
             FAIL += 1
             print(f"  [FAIL] {name} - Status: {r.status_code}")
             print(f"     {r.text[:200]}")
+            return r
     except Exception as e:
         FAIL += 1
         print(f"  [FAIL] {name} - Error: {e}")
+        return None
 
 print("=" * 50)
 print("  SmartTeam AI - Test Suite")
@@ -94,6 +99,41 @@ test("Staff Dashboard (custom days)", "GET", f"{BASE}/staff/dashboard/99?days=60
 test("Staff Training List", "GET", f"{BASE}/staff/training/99")
 test("Staff Progress", "GET", f"{BASE}/staff/progress/99")
 test("Staff Progress (custom days)", "GET", f"{BASE}/staff/progress/99?days=90")
+
+# 7. Authentication & RBAC
+print("\n[7] Authentication & RBAC:")
+
+# Login with admin credentials
+r = test("Login (valid)", "POST", f"{BASE}/auth/login", json={
+    "email": "admin@smartteam.ai", "password": "admin123"
+})
+if r and r.status_code == 200:
+    data = r.json()
+    AUTH_TOKEN = data.get("access_token")
+    REFRESH_TOKEN = data.get("refresh_token")
+    print(f"       -> Got access + refresh tokens")
+else:
+    AUTH_TOKEN = None
+    REFRESH_TOKEN = None
+
+# Login with wrong password
+test("Login (invalid)", "POST", f"{BASE}/auth/login", json={
+    "email": "admin@smartteam.ai", "password": "wrongpass"
+}, expect_status=401)
+
+# Get current user profile
+if AUTH_TOKEN:
+    auth_headers = {"Authorization": f"Bearer {AUTH_TOKEN}"}
+    test("Get /auth/me", "GET", f"{BASE}/auth/me", headers=auth_headers)
+
+# Refresh token
+if REFRESH_TOKEN:
+    test("Refresh Token", "POST", f"{BASE}/auth/refresh", json={
+        "refresh_token": REFRESH_TOKEN
+    })
+
+# Access without token (should fail 401)
+test("Protected without token", "GET", f"{BASE}/auth/me", expect_status=401)
 
 # Summary
 print("\n" + "=" * 50)

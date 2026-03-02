@@ -13,3 +13,10 @@ httpx
 # Config
 pydantic-settings
 python-dotenv
+
+# Authentication
+python-jose[cryptography]
+bcrypt
+
+# Testing
+requests
