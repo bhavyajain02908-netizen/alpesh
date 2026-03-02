@@ -1,0 +1,86 @@
+"""
+SmartTeam AI - Quick Test Script
+Run: python test_all.py
+"""
+import requests
+
+BASE = "http://localhost:8000"
+PASS = 0
+FAIL = 0
+
+def test(name, method, url, json=None, expect_status=None):
+    global PASS, FAIL
+    try:
+        if method == "GET":
+            r = requests.get(url)
+        else:
+            r = requests.post(url, json=json)
+
+        status = expect_status or (201 if method == "POST" else 200)
+        if r.status_code == status or r.status_code == 200:
+            PASS += 1
+            print(f"  [PASS] {name}")
+        else:
+            FAIL += 1
+            print(f"  [FAIL] {name} - Status: {r.status_code}")
+            print(f"     {r.text[:200]}")
+    except Exception as e:
+        FAIL += 1
+        print(f"  [FAIL] {name} - Error: {e}")
+
+print("=" * 50)
+print("  SmartTeam AI - Test Suite")
+print("=" * 50)
+
+# 1. Health
+print("\n[1] Health Check:")
+test("Health API", "GET", f"{BASE}/health")
+
+# 2. Knowledge Base
+print("\n[2] Knowledge Base:")
+test("Add Knowledge", "POST", f"{BASE}/knowledge/", json={
+    "title": "Test Module - Sales Tips",
+    "content": "Learn how to close deals effectively with proven sales techniques",
+    "department": "Sales",
+    "source_type": "manual"
+})
+test("List Knowledge", "GET", f"{BASE}/knowledge/")
+test("Search Knowledge", "GET", f"{BASE}/knowledge/?q=sales")
+test("Filter by Dept", "GET", f"{BASE}/knowledge/?department=Sales")
+
+# 3. Learning Engine
+print("\n[3] Learning Engine:")
+test("Log Activity - task_completed", "POST", f"{BASE}/learning/activity", json={
+    "staff_id": 99, "activity_type": "task_completed", "description": "Test task done"
+})
+test("Log Activity - exam_failed", "POST", f"{BASE}/learning/activity", json={
+    "staff_id": 99, "activity_type": "exam_failed", "description": "Failed test exam"
+})
+test("Log Activity - clock_in_late", "POST", f"{BASE}/learning/activity", json={
+    "staff_id": 99, "activity_type": "clock_in_late", "description": "Late arrival"
+})
+test("Analyze Staff", "GET", f"{BASE}/learning/analyze/99")
+test("Detect Skill Gaps", "GET", f"{BASE}/learning/skill-gaps/99")
+test("Get Recommendations", "GET", f"{BASE}/learning/recommendations/99")
+
+# 4. AI Integration
+print("\n[4] AI Integration:")
+test("AI Status", "GET", f"{BASE}/ai/status")
+test("Generate Content", "POST", f"{BASE}/ai/generate-content", json={
+    "topic": "Time Management",
+    "department": "HR",
+    "difficulty": "beginner"
+})
+test("Performance Analysis", "GET", f"{BASE}/ai/performance/99")
+test("Training Recommend", "GET", f"{BASE}/ai/recommend/99")
+
+# Summary
+print("\n" + "=" * 50)
+print(f"  Results: {PASS} passed, {FAIL} failed")
+print(f"  Total APIs tested: {PASS + FAIL}")
+print("=" * 50)
+
+if FAIL == 0:
+    print("\n  ALL TESTS PASSED!")
+else:
+    print(f"\n  WARNING:  {FAIL} test(s) failed. Check above.")

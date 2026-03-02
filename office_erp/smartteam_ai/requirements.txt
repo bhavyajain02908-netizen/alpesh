@@ -7,6 +7,9 @@ sqlalchemy
 psycopg2-binary
 alembic
 
+# AI / HTTP Client
+httpx
+
 # Config
 pydantic-settings
 python-dotenv

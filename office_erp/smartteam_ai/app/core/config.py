@@ -19,6 +19,29 @@ class Settings(BaseSettings):
     def DATABASE_URL(self) -> str:
         return f"postgresql://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 
+    # AI Provider: "openai" | "anthropic" | "ollama"
+    AI_PROVIDER: str = "openai"
+
+    # OpenAI / OpenAI-compatible (also works with Ollama, LM Studio)
+    OPENAI_API_KEY: str = ""
+    OPENAI_BASE_URL: str = "https://api.openai.com/v1"
+    OPENAI_MODEL: str = "gpt-3.5-turbo"
+
+    # Anthropic (Claude)
+    ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_BASE_URL: str = "https://api.anthropic.com"
+    ANTHROPIC_MODEL: str = "claude-sonnet-4-20250514"
+
+    # Common AI settings
+    AI_MAX_TOKENS: int = 1024
+    AI_TEMPERATURE: float = 0.7
+
+    @property
+    def ai_enabled(self) -> bool:
+        if self.AI_PROVIDER == "anthropic":
+            return bool(self.ANTHROPIC_API_KEY)
+        return bool(self.OPENAI_API_KEY)
+
     # CORS
     ALLOWED_ORIGINS: list[str] = ["http://localhost:5000", "http://localhost:3000"]
 
