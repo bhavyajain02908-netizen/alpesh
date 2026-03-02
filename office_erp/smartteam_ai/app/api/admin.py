@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from app.database import get_db
 from app.models.staff import Staff
 from app.core.dependencies import require_permission
-from app.services import dashboard_service
+from app.services import dashboard_service, skill_engine_service
 
 router = APIRouter(prefix="/admin", tags=["Admin Dashboard"])
 
@@ -60,6 +60,24 @@ class TrainingAnalyticsResponse(BaseModel):
     status_distribution: dict
 
 
+class DeptLearningItem(BaseModel):
+    department: str
+    staff_count: int
+    learning_index: float
+    avg_skill_score: float
+    training_completion_rate: float
+    engagement_rate: float
+    gap_severity_index: float
+    total_skill_gaps: int
+    critical_skill_gaps: int
+
+
+class DeptLearningIndexResponse(BaseModel):
+    overall_learning_index: float
+    department_count: int
+    departments: dict
+
+
 # --- Routes (Admin-only via require_permission) ---
 
 @router.get("/overview", response_model=OverviewResponse)
@@ -96,3 +114,15 @@ def admin_training_analytics(
     Requires: view_reports permission (admin, manager).
     """
     return dashboard_service.get_training_analytics(db)
+
+
+@router.get("/department-learning-index", response_model=DeptLearningIndexResponse)
+def admin_department_learning_index(
+    department: str | None = Query(None, description="Filter by department name"),
+    current_user: Staff = Depends(require_permission("view_reports")),
+    db: Session = Depends(get_db),
+):
+    """Department-wide learning index with skill, training, engagement metrics.
+    Requires: view_reports permission (admin, manager).
+    """
+    return skill_engine_service.generate_department_learning_index(db, department)

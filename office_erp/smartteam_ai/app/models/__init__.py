@@ -5,6 +5,7 @@ from .role import Role
 from .permission import Permission
 from .role_permission import RolePermission
 from .staff import Staff
+from .skill_matrix import StaffSkillMatrix
 
 __all__ = [
     "KnowledgeBase",
@@ -14,4 +15,5 @@ __all__ = [
     "Permission",
     "RolePermission",
     "Staff",
+    "StaffSkillMatrix",
 ]

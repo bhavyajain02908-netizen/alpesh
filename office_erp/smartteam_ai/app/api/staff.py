@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.services import staff_mobile_service
+from app.services import staff_mobile_service, skill_engine_service
 
 router = APIRouter(prefix="/staff", tags=["Staff Mobile APIs"])
 
@@ -34,3 +34,12 @@ def staff_progress(
 ):
     """Staff progress - skill scores & growth tracking for mobile."""
     return staff_mobile_service.get_progress(db, staff_id, days)
+
+
+@router.get("/skill-profile/{staff_id}")
+def staff_skill_profile(
+    staff_id: int,
+    db: Session = Depends(get_db),
+):
+    """Staff skill profile - detailed skill matrix with strengths & weaknesses."""
+    return skill_engine_service.get_skill_profile(db, staff_id)

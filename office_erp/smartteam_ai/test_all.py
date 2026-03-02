@@ -148,6 +148,17 @@ if AUTH_TOKEN:
 else:
     print("  [SKIP] No auth token - cannot test admin APIs")
 
+# 9. Skill Matrix & Scoring Engine
+print("\n[9] Skill Matrix & Scoring Engine:")
+test("Staff Skill Profile", "GET", f"{BASE}/staff/skill-profile/99")
+test("Staff Skill Profile (new)", "GET", f"{BASE}/staff/skill-profile/1")
+if AUTH_TOKEN:
+    admin_headers = {"Authorization": f"Bearer {AUTH_TOKEN}"}
+    test("Dept Learning Index", "GET", f"{BASE}/admin/department-learning-index", headers=admin_headers)
+    test("Dept Learning Index (filter)", "GET", f"{BASE}/admin/department-learning-index?department=Management", headers=admin_headers)
+else:
+    print("  [SKIP] No auth token - cannot test admin skill APIs")
+
 # Summary
 print("\n" + "=" * 50)
 print(f"  Results: {PASS} passed, {FAIL} failed")
