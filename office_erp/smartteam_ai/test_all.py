@@ -87,6 +87,14 @@ test("Filter by Status", "GET", f"{BASE}/training/99?status=assigned")
 test("Complete Training", "POST", f"{BASE}/training/1/complete")
 test("Verify Completed", "GET", f"{BASE}/training/99?status=completed")
 
+# 6. Staff Mobile APIs
+print("\n[6] Staff Mobile APIs:")
+test("Staff Dashboard", "GET", f"{BASE}/staff/dashboard/99")
+test("Staff Dashboard (custom days)", "GET", f"{BASE}/staff/dashboard/99?days=60")
+test("Staff Training List", "GET", f"{BASE}/staff/training/99")
+test("Staff Progress", "GET", f"{BASE}/staff/progress/99")
+test("Staff Progress (custom days)", "GET", f"{BASE}/staff/progress/99?days=90")
+
 # Summary
 print("\n" + "=" * 50)
 print(f"  Results: {PASS} passed, {FAIL} failed")
