@@ -135,6 +135,19 @@ if REFRESH_TOKEN:
 # Access without token (should fail 401)
 test("Protected without token", "GET", f"{BASE}/auth/me", expect_status=401)
 
+# 8. Admin Dashboard APIs
+print("\n[8] Admin Dashboard APIs:")
+if AUTH_TOKEN:
+    admin_headers = {"Authorization": f"Bearer {AUTH_TOKEN}"}
+    test("Admin Overview", "GET", f"{BASE}/admin/overview", headers=admin_headers)
+    test("Staff Performance", "GET", f"{BASE}/admin/staff-performance", headers=admin_headers)
+    test("Staff Performance (page 2)", "GET", f"{BASE}/admin/staff-performance?page=1&page_size=5", headers=admin_headers)
+    test("Training Analytics", "GET", f"{BASE}/admin/training-analytics", headers=admin_headers)
+    # Without token should fail
+    test("Admin Overview (no auth)", "GET", f"{BASE}/admin/overview", expect_status=401)
+else:
+    print("  [SKIP] No auth token - cannot test admin APIs")
+
 # Summary
 print("\n" + "=" * 50)
 print(f"  Results: {PASS} passed, {FAIL} failed")
